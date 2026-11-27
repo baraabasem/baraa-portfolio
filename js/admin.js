@@ -7,17 +7,265 @@ const projectListStatus = document.getElementById("project-list-status");
 const saveButton = document.getElementById("save-project");
 const cancelEditButton = document.getElementById("cancel-edit");
 const clientState = window.portfolioSupabase;
+const languageButtons = document.querySelectorAll("[data-admin-language]");
+const translations = {
+  en: {
+    pageTitle: "Portfolio admin — Baraa Abu Taima",
+    adminNavigation: "Admin navigation",
+    language: "Language",
+    viewPortfolio: "View portfolio",
+    privateArea: "Private area",
+    portfolioLabel: "Portfolio",
+    adminLabel: "admin.",
+    signInDescription: "Sign in with the administrator account you configured in Supabase to manage published projects.",
+    administratorSignIn: "Administrator sign in",
+    emailAddress: "Email address",
+    password: "Password",
+    signIn: "Sign in",
+    forgotPassword: "Forgot password?",
+    contentManagement: "Content management",
+    yourProjects: "Your projects",
+    signOut: "Sign out",
+    addProject: "Add a project",
+    projectName: "Project name",
+    category: "Category",
+    categoryPlaceholder: "Brand identity",
+    shortDescription: "Short description",
+    coverImageUrl: "Cover image URL",
+    optionalHttps: "(optional, HTTPS)",
+    projectUrl: "Project URL",
+    optional: "(optional)",
+    sourceUrl: "Source URL",
+    displayOrder: "Display order",
+    publishProject: "Publish this project on my portfolio",
+    saveProject: "Save project",
+    cancelEdit: "Cancel edit",
+    allProjects: "All projects",
+    draftsDescription: "Drafts are only visible here. Published projects appear in the Work section.",
+    backToPortfolio: "← Back to portfolio",
+    saving: "Saving…",
+    editProject: "Edit project",
+    updateProject: "Update project",
+    published: "Published",
+    draft: "Draft",
+    edit: "Edit",
+    delete: "Delete",
+    loadingProjects: "Loading projects…",
+    noProjects: "No projects yet. Add your first project above.",
+    invalidUrl: "{field} must be a valid URL.",
+    httpsRequired: "{field} must use HTTPS.",
+    deleteConfirm: 'Delete "{title}"? This cannot be undone.',
+    projectDeleted: "Project deleted.",
+    couldNotDeleteProject: "Could not delete the project: {error}",
+    noAdminAccess: "This account does not have administrator access. Ask the site owner to grant access.",
+    configureBeforeSignIn: "Configure the Supabase URL and public anon key in js/supabase-config.js before signing in.",
+    invalidCredentials: "Invalid email or password.",
+    emailNotConfirmed: "Please confirm your email address before signing in.",
+    networkError: "Could not reach the server. Check your connection and try again.",
+    signInFailed: "Sign-in failed: {error}",
+    configureBeforePasswordReset: "Configure the Supabase project URL and public anon key before requesting a password reset.",
+    enterEmail: "Enter your account email first.",
+    passwordResetSent: "If an account exists for this address, Supabase will send a password-reset link.",
+    passwordResetFailed: "Could not request a password reset: {error}",
+    projectSaved: "Project saved.",
+    saveProjectFailed: "Could not save the project: {error}",
+    signedOut: "You have been signed out.",
+    signOutFailed: "Could not sign out: {error}",
+    configureAdmin: "Add your Supabase project URL and public anon key to js/supabase-config.js to enable the admin dashboard.",
+    initializeFailed: "Could not initialize the admin dashboard: {error}",
+    loadProjectsFailed: "Could not load projects: {error}",
+    unknownError: "Unknown error."
+  },
+  ar: {
+    pageTitle: "لوحة إدارة الأعمال — براء أبو تيمة",
+    adminNavigation: "التنقل في لوحة الإدارة",
+    language: "اللغة",
+    viewPortfolio: "معاينة المعرض",
+    privateArea: "مساحة خاصة",
+    portfolioLabel: "لوحة",
+    adminLabel: "الإدارة",
+    signInDescription: "سجّل الدخول بحساب المسؤول المُعدّ في Supabase لإدارة المشاريع المنشورة.",
+    administratorSignIn: "تسجيل دخول المسؤول",
+    emailAddress: "عنوان البريد الإلكتروني",
+    password: "كلمة المرور",
+    signIn: "تسجيل الدخول",
+    forgotPassword: "هل نسيت كلمة المرور؟",
+    contentManagement: "إدارة المحتوى",
+    yourProjects: "مشاريعك",
+    signOut: "تسجيل الخروج",
+    addProject: "إضافة مشروع",
+    projectName: "اسم المشروع",
+    category: "التصنيف",
+    categoryPlaceholder: "هوية بصرية",
+    shortDescription: "وصف مختصر",
+    coverImageUrl: "رابط صورة الغلاف",
+    optionalHttps: "(اختياري، HTTPS)",
+    projectUrl: "رابط المشروع",
+    optional: "(اختياري)",
+    sourceUrl: "رابط المصدر",
+    displayOrder: "ترتيب العرض",
+    publishProject: "انشر هذا المشروع على معرضي",
+    saveProject: "حفظ المشروع",
+    cancelEdit: "إلغاء التعديل",
+    allProjects: "كل المشاريع",
+    draftsDescription: "المسودات تظهر هنا فقط، أما المشاريع المنشورة فتظهر في قسم الأعمال.",
+    backToPortfolio: "← العودة إلى المعرض",
+    saving: "جارٍ الحفظ…",
+    editProject: "تعديل المشروع",
+    updateProject: "تحديث المشروع",
+    published: "منشور",
+    draft: "مسودة",
+    edit: "تعديل",
+    delete: "حذف",
+    loadingProjects: "جارٍ تحميل المشاريع…",
+    noProjects: "لا توجد مشاريع بعد. أضف مشروعك الأول أعلاه.",
+    invalidUrl: "أدخل رابطًا صالحًا لحقل {field}.",
+    httpsRequired: "يجب أن يستخدم رابط {field} بروتوكول HTTPS.",
+    deleteConfirm: "هل تريد حذف «{title}»؟ لا يمكن التراجع عن هذا الإجراء.",
+    projectDeleted: "تم حذف المشروع.",
+    couldNotDeleteProject: "تعذر حذف المشروع: {error}",
+    noAdminAccess: "هذا الحساب لا يملك صلاحية المسؤول. اطلب من مالك الموقع منحك الصلاحية.",
+    configureBeforeSignIn: "أضف رابط Supabase ومفتاح anon العام في js/supabase-config.js قبل تسجيل الدخول.",
+    invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    emailNotConfirmed: "يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.",
+    networkError: "تعذر الاتصال بالخادم. تحقق من اتصالك وحاول مجددًا.",
+    signInFailed: "تعذر تسجيل الدخول: {error}",
+    configureBeforePasswordReset: "أضف رابط مشروع Supabase ومفتاح anon العام قبل طلب إعادة تعيين كلمة المرور.",
+    enterEmail: "أدخل البريد الإلكتروني للحساب أولًا.",
+    passwordResetSent: "إذا كان هناك حساب بهذا البريد، سيرسل Supabase رابطًا لإعادة تعيين كلمة المرور.",
+    passwordResetFailed: "تعذر طلب إعادة تعيين كلمة المرور: {error}",
+    projectSaved: "تم حفظ المشروع.",
+    saveProjectFailed: "تعذر حفظ المشروع: {error}",
+    signedOut: "تم تسجيل الخروج.",
+    signOutFailed: "تعذر تسجيل الخروج: {error}",
+    configureAdmin: "أضف رابط مشروع Supabase ومفتاح anon العام إلى js/supabase-config.js لتمكين لوحة الإدارة.",
+    initializeFailed: "تعذرت تهيئة لوحة الإدارة: {error}",
+    loadProjectsFailed: "تعذر تحميل المشاريع: {error}",
+    unknownError: "حدث خطأ غير معروف."
+  }
+};
 let supabaseClient;
 let editingId = null;
+let currentLanguage = "en";
+let currentMessage = null;
+let projectListState = null;
+let adminProjects = [];
 
-function setMessage(text, isError = false) {
-  message.textContent = text;
-  message.classList.toggle("is-error", isError);
+function translate(key, params = {}) {
+  let text = translations[currentLanguage][key] || translations.en[key] || key;
+  Object.entries(params).forEach(([name, value]) => {
+    text = text.split(`{${name}}`).join(String(value));
+  });
+  return text;
+}
+
+function renderMessage() {
+  if (!currentMessage) {
+    message.textContent = "";
+    message.classList.remove("is-error");
+    return;
+  }
+
+  const params = { ...currentMessage.params };
+  if (params.fieldKey) params.field = translate(params.fieldKey);
+  message.textContent = translate(currentMessage.key, params);
+  message.classList.toggle("is-error", currentMessage.isError);
+}
+
+function setMessage(key, isError = false, params = {}) {
+  currentMessage = key ? { key, isError, params } : null;
+  renderMessage();
+}
+
+function setError(error, fallbackKey) {
+  if (error?.translationKey) {
+    setMessage(error.translationKey, true, error.translationParams);
+    return;
+  }
+
+  const knownErrors = {
+    "Invalid login credentials": "invalidCredentials",
+    "Email not confirmed": "emailNotConfirmed",
+    "Failed to fetch": "networkError"
+  };
+  const key = knownErrors[error?.message];
+  if (key) {
+    setMessage(key, true);
+    return;
+  }
+
+  setMessage(fallbackKey, true, { error: error?.message || translate("unknownError") });
+}
+
+function renderProjectListStatus() {
+  projectListStatus.textContent = projectListState
+    ? translate(projectListState.key, projectListState.params)
+    : "";
+}
+
+function setProjectListStatus(key, params = {}) {
+  projectListState = key ? { key, params } : null;
+  renderProjectListStatus();
+}
+
+function renderAdminProjects() {
+  projectList.replaceChildren(...adminProjects.map(createAdminProject));
+}
+
+function applyAdminLanguage(language) {
+  currentLanguage = language;
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  document.title = translate("pageTitle");
+
+  document.querySelectorAll("[data-admin-i18n]").forEach((element) => {
+    element.textContent = translate(element.dataset.adminI18n);
+  });
+  document.querySelectorAll("[data-admin-i18n-placeholder]").forEach((element) => {
+    element.placeholder = translate(element.dataset.adminI18nPlaceholder);
+  });
+  document.querySelectorAll("[data-admin-i18n-aria]").forEach((element) => {
+    element.setAttribute("aria-label", translate(element.dataset.adminI18nAria));
+  });
+  languageButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.adminLanguage === language));
+  });
+
+  document.getElementById("form-title").textContent = translate(editingId ? "editProject" : "addProject");
+  setFormBusy(saveButton.disabled);
+  if (currentMessage) renderMessage();
+  renderProjectListStatus();
+  renderAdminProjects();
+}
+
+function readSavedLanguage() {
+  try {
+    return window.localStorage.getItem("portfolio-language") === "ar" ? "ar" : "en";
+  } catch (error) {
+    console.error("Could not read the portfolio language preference:", error);
+    return "en";
+  }
+}
+
+function saveLanguage(language) {
+  try {
+    window.localStorage.setItem("portfolio-language", language);
+  } catch (error) {
+    console.error("Could not save the portfolio language preference:", error);
+  }
+}
+
+class AdminValidationError extends Error {
+  constructor(key, params) {
+    super(key);
+    this.translationKey = key;
+    this.translationParams = params;
+  }
 }
 
 function setFormBusy(isBusy) {
   saveButton.disabled = isBusy;
-  saveButton.textContent = isBusy ? "Saving…" : editingId ? "Update project" : "Save project";
+  saveButton.textContent = translate(isBusy ? "saving" : editingId ? "updateProject" : "saveProject");
 }
 
 function resetProjectForm() {
@@ -25,7 +273,7 @@ function resetProjectForm() {
   document.getElementById("project-order").value = "0";
   editingId = null;
   document.getElementById("project-id").value = "";
-  document.getElementById("form-title").textContent = "Add a project";
+  document.getElementById("form-title").textContent = translate("addProject");
   cancelEditButton.hidden = true;
   setFormBusy(false);
 }
@@ -38,11 +286,11 @@ function safeExternalUrl(value, fieldName) {
   try {
     url = new URL(trimmed);
   } catch {
-    throw new Error(`${fieldName} must be a valid HTTPS URL.`);
+    throw new AdminValidationError("invalidUrl", { fieldKey: fieldName });
   }
 
   if (url.protocol !== "https:") {
-    throw new Error(`${fieldName} must use HTTPS.`);
+    throw new AdminValidationError("httpsRequired", { fieldKey: fieldName });
   }
 
   return url.href;
@@ -59,7 +307,7 @@ function createAdminProject(project) {
   title.textContent = project.title;
 
   const info = document.createElement("p");
-  info.textContent = `${project.category} · ${project.is_published ? "Published" : "Draft"}`;
+  info.textContent = `${project.category} · ${translate(project.is_published ? "published" : "draft")}`;
 
   details.append(title, info);
 
@@ -69,13 +317,13 @@ function createAdminProject(project) {
   const editButton = document.createElement("button");
   editButton.className = "button button-outline";
   editButton.type = "button";
-  editButton.textContent = "Edit";
+  editButton.textContent = translate("edit");
   editButton.addEventListener("click", () => startEditing(project));
 
   const deleteButton = document.createElement("button");
   deleteButton.className = "button button-danger";
   deleteButton.type = "button";
-  deleteButton.textContent = "Delete";
+  deleteButton.textContent = translate("delete");
   deleteButton.addEventListener("click", () => deleteProject(project));
 
   actions.append(editButton, deleteButton);
@@ -84,7 +332,7 @@ function createAdminProject(project) {
 }
 
 async function loadAdminProjects() {
-  projectListStatus.textContent = "Loading projects…";
+  setProjectListStatus("loadingProjects");
 
   try {
     const { data, error } = await supabaseClient
@@ -95,11 +343,12 @@ async function loadAdminProjects() {
 
     if (error) throw error;
 
-    projectList.replaceChildren(...data.map(createAdminProject));
-    projectListStatus.textContent = data.length ? "" : "No projects yet. Add your first project above.";
+    adminProjects = data;
+    renderAdminProjects();
+    setProjectListStatus(data.length ? "" : "noProjects");
   } catch (error) {
     console.error("Could not load admin projects:", error);
-    projectListStatus.textContent = `Could not load projects: ${error.message}`;
+    setProjectListStatus("loadProjectsFailed", { error: error.message || translate("unknownError") });
   }
 }
 
@@ -114,14 +363,14 @@ function startEditing(project) {
   document.getElementById("source-link").value = project.source_url || "";
   document.getElementById("project-order").value = String(project.sort_order);
   document.getElementById("project-published").checked = project.is_published;
-  document.getElementById("form-title").textContent = "Edit project";
+  document.getElementById("form-title").textContent = translate("editProject");
   cancelEditButton.hidden = false;
   setFormBusy(false);
   document.getElementById("form-title").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 async function deleteProject(project) {
-  if (!window.confirm(`Delete "${project.title}"? This cannot be undone.`)) return;
+  if (!window.confirm(translate("deleteConfirm", { title: project.title }))) return;
 
   setMessage("");
   try {
@@ -129,11 +378,11 @@ async function deleteProject(project) {
     if (error) throw error;
 
     if (editingId === project.id) resetProjectForm();
-    setMessage("Project deleted.");
+    setMessage("projectDeleted");
     await loadAdminProjects();
   } catch (error) {
     console.error("Could not delete portfolio project:", error);
-    setMessage(`Could not delete the project: ${error.message}`, true);
+    setError(error, "couldNotDeleteProject");
   }
 }
 
@@ -151,7 +400,7 @@ async function verifyAdministrator(user) {
     await supabaseClient.auth.signOut();
     loginForm.hidden = false;
     dashboard.hidden = true;
-    setMessage("This account does not have administrator access. Ask the site owner to grant access.", true);
+    setMessage("noAdminAccess", true);
     return false;
   }
 
@@ -167,7 +416,8 @@ loginForm.addEventListener("submit", async (event) => {
 
   try {
     if (!clientState.isConfigured()) {
-      throw new Error("Configure the Supabase URL and public anon key in js/supabase-config.js before signing in.");
+      setMessage("configureBeforeSignIn", true);
+      return;
     }
 
     supabaseClient = clientState.getClient();
@@ -181,7 +431,7 @@ loginForm.addEventListener("submit", async (event) => {
     await verifyAdministrator(data.user);
   } catch (error) {
     console.error("Administrator sign-in failed:", error);
-    setMessage(error.message || "Sign-in failed. Please try again.", true);
+    setError(error, "signInFailed");
   }
 });
 
@@ -190,24 +440,26 @@ document.getElementById("request-password-reset").addEventListener("click", asyn
 
   try {
     if (!clientState.isConfigured()) {
-      throw new Error("Configure the Supabase project URL and public anon key before requesting a password reset.");
+      setMessage("configureBeforePasswordReset", true);
+      return;
     }
 
     supabaseClient = clientState.getClient();
     const email = document.getElementById("email").value.trim();
     if (!email) {
       document.getElementById("email").focus();
-      throw new Error("Enter your account email first.");
+      setMessage("enterEmail", true);
+      return;
     }
 
     const redirectTo = new URL("reset-password.html", window.location.href).href;
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
     if (error) throw error;
 
-    setMessage("If an account exists for this address, Supabase will send a password-reset link.");
+    setMessage("passwordResetSent");
   } catch (error) {
     console.error("Could not request a password reset:", error);
-    setMessage(error.message || "Could not request a password reset.", true);
+    setError(error, "passwordResetFailed");
   }
 });
 
@@ -222,9 +474,9 @@ projectForm.addEventListener("submit", async (event) => {
       title: formData.get("title").trim(),
       category: formData.get("category").trim(),
       description: formData.get("description").trim(),
-      image_url: safeExternalUrl(formData.get("image_url"), "Cover image URL"),
-      project_url: safeExternalUrl(formData.get("project_url"), "Project URL"),
-      source_url: safeExternalUrl(formData.get("source_url"), "Source URL"),
+      image_url: safeExternalUrl(formData.get("image_url"), "coverImageUrl"),
+      project_url: safeExternalUrl(formData.get("project_url"), "projectUrl"),
+      source_url: safeExternalUrl(formData.get("source_url"), "sourceUrl"),
       sort_order: Number.parseInt(formData.get("sort_order"), 10) || 0,
       is_published: formData.get("is_published") === "on"
     };
@@ -236,11 +488,11 @@ projectForm.addEventListener("submit", async (event) => {
     if (result.error) throw result.error;
 
     resetProjectForm();
-    setMessage("Project saved.");
+    setMessage("projectSaved");
     await loadAdminProjects();
   } catch (error) {
     console.error("Could not save portfolio project:", error);
-    setMessage(error.message || "Could not save the project.", true);
+    setError(error, "saveProjectFailed");
     setFormBusy(false);
   }
 });
@@ -255,16 +507,16 @@ document.getElementById("sign-out").addEventListener("click", async () => {
     loginForm.hidden = false;
     dashboard.hidden = true;
     resetProjectForm();
-    setMessage("You have been signed out.");
+    setMessage("signedOut");
   } catch (error) {
     console.error("Could not sign out:", error);
-    setMessage(error.message || "Could not sign out.", true);
+    setError(error, "signOutFailed");
   }
 });
 
 async function initializeAdmin() {
   if (!clientState.isConfigured()) {
-    setMessage("Add your Supabase project URL and public anon key to js/supabase-config.js to enable the admin dashboard.", true);
+    setMessage("configureAdmin", true);
     return;
   }
 
@@ -275,8 +527,19 @@ async function initializeAdmin() {
     if (data.session) await verifyAdministrator(data.session.user);
   } catch (error) {
     console.error("Could not initialize the admin dashboard:", error);
-    setMessage(error.message || "Could not initialize the admin dashboard.", true);
+    setError(error, "initializeFailed");
   }
 }
+
+currentLanguage = readSavedLanguage();
+applyAdminLanguage(currentLanguage);
+
+languageButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const language = button.dataset.adminLanguage;
+    saveLanguage(language);
+    applyAdminLanguage(language);
+  });
+});
 
 initializeAdmin();

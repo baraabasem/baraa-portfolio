@@ -6,6 +6,16 @@
   min-height: 72px;
 }
 
+.admin-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.admin-nav-actions .language-switch button {
+  min-width: 38px;
+}
+
 .admin-main {
   width: min(940px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
@@ -315,6 +325,20 @@
 }
 
 @media (max-width: 560px) {
+  .admin-nav {
+    flex-wrap: wrap;
+    padding-block: 0.6rem;
+  }
+
+  .admin-nav-actions {
+    margin-inline-start: auto;
+    gap: 0.7rem;
+  }
+
+  .admin-nav-actions .text-link {
+    font-size: 0.82rem;
+  }
+
   .form-grid {
     grid-template-columns: 1fr;
   }
