@@ -1,4 +1,4 @@
 window.PORTFOLIO_SUPABASE = {
-  url: "https://axfbzionjkhkktoldmk.supabase.co",
-  anonKey: "sb_publishable_zFCHl_3Yv0rYXemEuCFXsQ_2OQ_OFHF"
+  url: "https://axfbzionjkhkktoltdmk.supabase.co",
+  anonKey: "sb_publishable_zjUuejbrRQIMpw-awP-sig_f-Vlv5x4"
 };
