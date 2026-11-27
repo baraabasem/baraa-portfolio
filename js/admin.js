@@ -8,11 +8,14 @@ const saveButton = document.getElementById("save-project");
 const cancelEditButton = document.getElementById("cancel-edit");
 const clientState = window.portfolioSupabase;
 const languageButtons = document.querySelectorAll("[data-admin-language]");
+const themeToggle = document.getElementById("admin-theme-toggle");
 const translations = {
   en: {
     pageTitle: "Portfolio admin — Baraa Abu Taima",
     adminNavigation: "Admin navigation",
     language: "Language",
+    switchToDark: "Switch to dark mode",
+    switchToLight: "Switch to light mode",
     viewPortfolio: "View portfolio",
     privateArea: "Private area",
     portfolioLabel: "Portfolio",
@@ -80,6 +83,8 @@ const translations = {
     pageTitle: "لوحة إدارة الأعمال — براء أبو تيمة",
     adminNavigation: "التنقل في لوحة الإدارة",
     language: "اللغة",
+    switchToDark: "التبديل إلى الوضع الداكن",
+    switchToLight: "التبديل إلى الوضع الفاتح",
     viewPortfolio: "معاينة المعرض",
     privateArea: "مساحة خاصة",
     portfolioLabel: "لوحة",
@@ -147,6 +152,7 @@ const translations = {
 let supabaseClient;
 let editingId = null;
 let currentLanguage = "en";
+let currentTheme = "light";
 let currentMessage = null;
 let projectListState = null;
 let adminProjects = [];
@@ -227,6 +233,7 @@ function applyAdminLanguage(language) {
   document.querySelectorAll("[data-admin-i18n-aria]").forEach((element) => {
     element.setAttribute("aria-label", translate(element.dataset.adminI18nAria));
   });
+  applyAdminTheme(currentTheme);
   languageButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.adminLanguage === language));
   });
@@ -253,6 +260,31 @@ function saveLanguage(language) {
   } catch (error) {
     console.error("Could not save the portfolio language preference:", error);
   }
+}
+
+function readSavedTheme() {
+  try {
+    return window.localStorage.getItem("portfolio-theme") === "dark" ? "dark" : "light";
+  } catch (error) {
+    console.error("Could not read the portfolio theme preference:", error);
+    return "light";
+  }
+}
+
+function saveTheme(theme) {
+  try {
+    window.localStorage.setItem("portfolio-theme", theme);
+  } catch (error) {
+    console.error("Could not save the portfolio theme preference:", error);
+  }
+}
+
+function applyAdminTheme(theme) {
+  currentTheme = theme;
+  document.documentElement.dataset.theme = theme;
+  themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+  themeToggle.setAttribute("aria-label", translate(theme === "light" ? "switchToDark" : "switchToLight"));
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#171819" : "#f8f6f2");
 }
 
 class AdminValidationError extends Error {
@@ -532,6 +564,7 @@ async function initializeAdmin() {
 }
 
 currentLanguage = readSavedLanguage();
+currentTheme = readSavedTheme();
 applyAdminLanguage(currentLanguage);
 
 languageButtons.forEach((button) => {
@@ -540,6 +573,12 @@ languageButtons.forEach((button) => {
     saveLanguage(language);
     applyAdminLanguage(language);
   });
+});
+
+themeToggle.addEventListener("click", () => {
+  const theme = currentTheme === "light" ? "dark" : "light";
+  saveTheme(theme);
+  applyAdminTheme(theme);
 });
 
 initializeAdmin();

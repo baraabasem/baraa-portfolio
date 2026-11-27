@@ -47,7 +47,7 @@
 .admin-panel {
   padding: clamp(1.25rem, 4vw, 2.5rem);
   border: 1px solid var(--line);
-  background: #fffdfa;
+  background: var(--work-surface);
 }
 
 .admin-message,
@@ -98,9 +98,9 @@
   width: 100%;
   min-height: 46px;
   padding: 0.7rem 0.8rem;
-  border: 1px solid #d5cec5;
+  border: 1px solid var(--line);
   border-radius: 2px;
-  background: white;
+  background: var(--work-surface);
   color: var(--ink);
   font: inherit;
 }
@@ -192,12 +192,12 @@
 }
 
 .button-danger {
-  border-color: #e2c7c7;
-  color: #9c3030;
+  border-color: var(--rose-deep);
+  color: var(--rose-deep);
 }
 
 .button-danger:hover {
-  background: #f7eaea;
+  background: rgb(156 61 75 / 9%);
 }
 
 .button:disabled {
@@ -285,7 +285,16 @@
   justify-content: space-between;
   gap: 1rem;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--work-surface);
+}
+
+:root[data-theme="dark"] .admin-message:not(.is-error),
+:root[data-theme="dark"] .admin-list-status:not(:empty) {
+  color: #a9d8b0;
+}
+
+:root[data-theme="dark"] .admin-message.is-error {
+  color: #ffaaaa;
 }
 
 .admin-project-details h4 {
