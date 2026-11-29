@@ -6,6 +6,13 @@ const projectList = document.getElementById("admin-project-list");
 const projectListStatus = document.getElementById("project-list-status");
 const saveButton = document.getElementById("save-project");
 const cancelEditButton = document.getElementById("cancel-edit");
+const importProjectsButton = document.getElementById("import-existing-projects");
+const siteContentForm = document.getElementById("site-content-form");
+const siteContentStatus = document.getElementById("site-content-status");
+const siteContentSaveButton = document.getElementById("save-site-content");
+const siteCopyGroups = document.getElementById("site-copy-groups");
+const siteSkillsEditor = document.getElementById("site-skills-editor");
+const siteLinksFields = document.getElementById("site-links-fields");
 const clientState = window.portfolioSupabase;
 const languageButtons = document.querySelectorAll("[data-admin-language]");
 const themeToggle = document.getElementById("admin-theme-toggle");
@@ -31,11 +38,16 @@ const translations = {
     signOut: "Sign out",
     addProject: "Add a project",
     projectName: "Project name",
+    projectNameArabic: "Project name (Arabic)",
     category: "Category",
+    categoryArabic: "Category (Arabic)",
     categoryPlaceholder: "Brand identity",
     shortDescription: "Short description",
+    descriptionArabic: "Short description (Arabic)",
     coverImageUrl: "Cover image URL",
-    optionalHttps: "(optional, HTTPS)",
+    optionalMedia: "(optional, HTTPS or site file path)",
+    videoUrl: "Video URL",
+    videoPosterUrl: "Video poster URL",
     projectUrl: "Project URL",
     optional: "(optional)",
     sourceUrl: "Source URL",
@@ -45,6 +57,61 @@ const translations = {
     cancelEdit: "Cancel edit",
     allProjects: "All projects",
     draftsDescription: "Drafts are only visible here. Published projects appear in the Work section.",
+    importExistingProjects: "Import existing site projects",
+    importExistingConfirm: "Import all existing portfolio projects into the dashboard? This keeps them visible and makes them editable. Existing matching projects will not be overwritten.",
+    importingProjects: "Importing existing projects…",
+    importedProjects: "Existing projects are now managed here.",
+    projectsAlreadyImported: "Existing site projects have already been imported.",
+    hideProject: "Unpublish",
+    publishFromList: "Publish",
+    projectVisibilityUpdated: "Project visibility updated.",
+    siteContentTitle: "Website content and settings",
+    siteContentDescription: "Edit the website text in both languages, media, links, skills, and CV.",
+    siteMediaTitle: "Images and CV",
+    heroImageUrl: "Hero image URL",
+    aboutImageUrl: "About image URL",
+    cvUrl: "Current CV URL or site path",
+    viewCurrentCV: "View current CV",
+    uploadCV: "Upload replacement PDF (max 15 MB)",
+    siteLinksTitle: "Contact and social links",
+    brandFirstName: "First name",
+    brandLastName: "Last name",
+    whatsappLink: "WhatsApp link",
+    emailLink: "Email address",
+    instagramLink: "Instagram link",
+    facebookLink: "Facebook link",
+    youtubeLink: "YouTube link",
+    behanceLink: "Behance link",
+    linkedinLink: "LinkedIn link",
+    siteSkillsTitle: "Skills and tools",
+    addSkill: "Add skill",
+    skillName: "Skill or tool name",
+    skillNameArabic: "Arabic name (optional)",
+    skillIconUrl: "Icon URL or site path",
+    removeSkill: "Remove",
+    siteCopyTitle: "All website text",
+    siteCopyDescription: "Search a label, then edit its English and Arabic versions.",
+    searchSiteCopy: "Search website text",
+    saveSiteContent: "Save website changes",
+    savingSiteContent: "Saving website changes…",
+    siteContentSaved: "Website content saved.",
+    siteContentSaveFailed: "Could not save website content: {error}",
+    siteContentLoadFailed: "Could not load website settings: {error}",
+    englishText: "English",
+    arabicText: "Arabic",
+    invalidCV: "Choose a PDF file no larger than 15 MB.",
+    skillNameRequired: "Every skill needs a name.",
+    cvUploadFailed: "Could not upload the CV: {error}",
+    contentNavigation: "Site and navigation",
+    contentHome: "Home",
+    contentWork: "Work",
+    contentAbout: "About",
+    contentServices: "Services",
+    contentSkills: "Skills",
+    contentJourney: "Journey",
+    contentContact: "Contact",
+    contentFooter: "Footer and social",
+    contentOther: "Other",
     backToPortfolio: "← Back to portfolio",
     saving: "Saving…",
     editProject: "Edit project",
@@ -57,6 +124,8 @@ const translations = {
     noProjects: "No projects yet. Add your first project above.",
     invalidUrl: "{field} must be a valid URL.",
     httpsRequired: "{field} must use HTTPS.",
+    invalidMediaPath: "{field} must be an HTTPS URL or a supported file under imgs/portfolio/.",
+    schemaUpdateRequired: "Update the Supabase database by running the latest supabase/schema.sql before importing or managing projects.",
     deleteConfirm: 'Delete "{title}"? This cannot be undone.',
     projectDeleted: "Project deleted.",
     couldNotDeleteProject: "Could not delete the project: {error}",
@@ -100,11 +169,16 @@ const translations = {
     signOut: "تسجيل الخروج",
     addProject: "إضافة مشروع",
     projectName: "اسم المشروع",
+    projectNameArabic: "اسم المشروع بالعربية",
     category: "التصنيف",
+    categoryArabic: "التصنيف بالعربية",
     categoryPlaceholder: "هوية بصرية",
     shortDescription: "وصف مختصر",
+    descriptionArabic: "الوصف المختصر بالعربية",
     coverImageUrl: "رابط صورة الغلاف",
-    optionalHttps: "(اختياري، HTTPS)",
+    optionalMedia: "(اختياري، رابط HTTPS أو مسار ملف بالموقع)",
+    videoUrl: "رابط الفيديو",
+    videoPosterUrl: "رابط صورة غلاف الفيديو",
     projectUrl: "رابط المشروع",
     optional: "(اختياري)",
     sourceUrl: "رابط المصدر",
@@ -114,6 +188,61 @@ const translations = {
     cancelEdit: "إلغاء التعديل",
     allProjects: "كل المشاريع",
     draftsDescription: "المسودات تظهر هنا فقط، أما المشاريع المنشورة فتظهر في قسم الأعمال.",
+    importExistingProjects: "استيراد مشاريع الموقع الحالية",
+    importExistingConfirm: "هل تريد استيراد كل المشاريع الحالية إلى لوحة الإدارة؟ ستبقى ظاهرة ويمكن تعديلها، ولن تُستبدل المشاريع المطابقة الموجودة مسبقًا.",
+    importingProjects: "جارٍ استيراد المشاريع الحالية…",
+    importedProjects: "أصبحت المشاريع الحالية تُدار من هذه اللوحة.",
+    projectsAlreadyImported: "تم استيراد مشاريع الموقع الحالية مسبقًا.",
+    hideProject: "إلغاء النشر",
+    publishFromList: "نشر",
+    projectVisibilityUpdated: "تم تحديث حالة ظهور المشروع.",
+    siteContentTitle: "محتوى الموقع وإعداداته",
+    siteContentDescription: "عدّل نصوص الموقع باللغتين والصور والروابط والمهارات والسيرة الذاتية.",
+    siteMediaTitle: "الصور والسيرة الذاتية",
+    heroImageUrl: "رابط صورة الواجهة",
+    aboutImageUrl: "رابط صورة نبذة عني",
+    cvUrl: "رابط أو مسار السيرة الذاتية الحالية",
+    viewCurrentCV: "عرض السيرة الذاتية الحالية",
+    uploadCV: "رفع ملف PDF بديل (حتى 15 ميغابايت)",
+    siteLinksTitle: "روابط التواصل والحسابات",
+    brandFirstName: "الاسم الأول",
+    brandLastName: "اسم العائلة",
+    whatsappLink: "رابط واتساب",
+    emailLink: "البريد الإلكتروني",
+    instagramLink: "رابط إنستغرام",
+    facebookLink: "رابط فيسبوك",
+    youtubeLink: "رابط يوتيوب",
+    behanceLink: "رابط بيهانس",
+    linkedinLink: "رابط لينكدإن",
+    siteSkillsTitle: "المهارات والأدوات",
+    addSkill: "إضافة مهارة",
+    skillName: "اسم المهارة أو الأداة",
+    skillNameArabic: "الاسم بالعربية (اختياري)",
+    skillIconUrl: "رابط الأيقونة أو مسارها بالموقع",
+    removeSkill: "إزالة",
+    siteCopyTitle: "كل نصوص الموقع",
+    siteCopyDescription: "ابحث عن اسم الحقل ثم عدّل النص بالإنجليزية والعربية.",
+    searchSiteCopy: "البحث في نصوص الموقع",
+    saveSiteContent: "حفظ تعديلات الموقع",
+    savingSiteContent: "جارٍ حفظ تعديلات الموقع…",
+    siteContentSaved: "تم حفظ محتوى الموقع.",
+    siteContentSaveFailed: "تعذر حفظ محتوى الموقع: {error}",
+    siteContentLoadFailed: "تعذر تحميل إعدادات الموقع: {error}",
+    englishText: "الإنجليزية",
+    arabicText: "العربية",
+    invalidCV: "اختر ملف PDF لا يتجاوز حجمه 15 ميغابايت.",
+    skillNameRequired: "يجب إدخال اسم لكل مهارة.",
+    cvUploadFailed: "تعذر رفع السيرة الذاتية: {error}",
+    contentNavigation: "الموقع والتنقل",
+    contentHome: "الرئيسية",
+    contentWork: "الأعمال",
+    contentAbout: "نبذة عني",
+    contentServices: "الخدمات",
+    contentSkills: "المهارات",
+    contentJourney: "الرحلة",
+    contentContact: "التواصل",
+    contentFooter: "التذييل وروابط التواصل",
+    contentOther: "أخرى",
     backToPortfolio: "← العودة إلى المعرض",
     saving: "جارٍ الحفظ…",
     editProject: "تعديل المشروع",
@@ -126,6 +255,8 @@ const translations = {
     noProjects: "لا توجد مشاريع بعد. أضف مشروعك الأول أعلاه.",
     invalidUrl: "أدخل رابطًا صالحًا لحقل {field}.",
     httpsRequired: "يجب أن يستخدم رابط {field} بروتوكول HTTPS.",
+    invalidMediaPath: "يجب أن يكون {field} رابط HTTPS أو مسار ملف مدعومًا داخل imgs/portfolio/.",
+    schemaUpdateRequired: "حدّث قاعدة بيانات Supabase بتشغيل آخر نسخة من supabase/schema.sql قبل استيراد المشاريع أو إدارتها.",
     deleteConfirm: "هل تريد حذف «{title}»؟ لا يمكن التراجع عن هذا الإجراء.",
     projectDeleted: "تم حذف المشروع.",
     couldNotDeleteProject: "تعذر حذف المشروع: {error}",
@@ -156,6 +287,7 @@ let currentTheme = "light";
 let currentMessage = null;
 let projectListState = null;
 let adminProjects = [];
+let siteContentState = null;
 
 function translate(key, params = {}) {
   let text = translations[currentLanguage][key] || translations.en[key] || key;
@@ -215,7 +347,384 @@ function setProjectListStatus(key, params = {}) {
 }
 
 function renderAdminProjects() {
-  projectList.replaceChildren(...adminProjects.map(createAdminProject));
+  projectList.replaceChildren(...adminProjects
+    .filter((project) => project.legacy_key !== "featured-import-marker")
+    .map(createAdminProject));
+}
+
+function getDefaultAdminSiteContent() {
+  const defaults = window.portfolioDefaultSiteContent;
+  return {
+    translations: {
+      en: { ...window.portfolioTranslations.en },
+      ar: { ...window.portfolioTranslations.ar }
+    },
+    brand: { ...defaults.brand },
+    media: { ...defaults.media },
+    links: { ...defaults.links },
+    skills: defaults.skills.map((skill) => ({ ...skill }))
+  };
+}
+
+function mergeAdminSiteContent(savedContent) {
+  const defaults = getDefaultAdminSiteContent();
+  if (!savedContent || typeof savedContent !== "object") return defaults;
+
+  return {
+    translations: {
+      en: { ...defaults.translations.en, ...(savedContent.translations?.en || {}) },
+      ar: { ...defaults.translations.ar, ...(savedContent.translations?.ar || {}) }
+    },
+    brand: { ...defaults.brand, ...(savedContent.brand || {}) },
+    media: { ...defaults.media, ...(savedContent.media || {}) },
+    links: { ...defaults.links, ...(savedContent.links || {}) },
+    skills: Array.isArray(savedContent.skills) ? savedContent.skills : defaults.skills
+  };
+}
+
+function getCopyGroup(key) {
+  if (/^(pageTitle|metaDescription|skipLink|mainNavigation|brandHome|openMenu|closeMenu|language|switchTo)/.test(key) || ["home", "work", "about", "skills", "journey", "getInTouch"].includes(key)) return "contentNavigation";
+  if (/^(hero|creativeNote|exploreWork|designApproach|visualIdentity|digitalDesign|creativeDirection|printEditorial)/.test(key)) return "contentHome";
+  if (/^(selectedProjects|workTitle|projectsDescription|projectLoading|projectNotConfigured|noProjects|projectLoadError|projectPreview|viewProject|source)/.test(key)) return "contentWork";
+  if (/^(about|curiosity|meetsCraft|projectMind)/.test(key)) return "contentAbout";
+  if (/^(services|brandArt|brandService|digitalService|ideas$|inPrint|printService)/.test(key)) return "contentServices";
+  if (/^skills/.test(key) || key === "designTools") return "contentSkills";
+  if (/^(journey|listen|explore|refine|deliver)/.test(key)) return "contentJourney";
+  if (/^(contact|messageWhatsApp)/.test(key)) return "contentContact";
+  if (/^(downloadCV|footer|socialMedia|whatsapp|email|instagram|facebook|youtube|behance|linkedin|siteAdmin|copyright|backToTop)/.test(key)) return "contentFooter";
+  return "contentOther";
+}
+
+function humanizeSiteKey(key) {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+    .replace(/^./, (letter) => letter.toUpperCase());
+}
+
+function createSiteCopyField(key) {
+  const field = document.createElement("div");
+  field.className = "site-copy-field";
+  field.dataset.copySearch = `${key} ${window.portfolioTranslations.en[key]} ${window.portfolioTranslations.ar[key]}`.toLowerCase();
+
+  const labelText = humanizeSiteKey(key);
+  const isLongText = /(Description|Paragraph|Intro|Slogan|Note|metaDescription)$/i.test(key);
+  const createInput = (language) => {
+    const id = `site-copy-${language}-${key}`;
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.dataset.copyLanguage = language;
+    label.dataset.copyLabel = labelText;
+
+    const input = isLongText ? document.createElement("textarea") : document.createElement("input");
+    input.id = id;
+    input.dataset.copyKey = key;
+    input.dataset.copyLanguage = language;
+    input.value = siteContentState.translations[language][key] || "";
+    if (input instanceof HTMLTextAreaElement) input.rows = 2;
+    else input.type = "text";
+    if (language === "ar") input.dir = "rtl";
+    field.append(label, input);
+  };
+
+  createInput("en");
+  createInput("ar");
+  return field;
+}
+
+function createSiteSkillRow(skill = {}) {
+  const row = document.createElement("div");
+  row.className = "site-skill-row";
+
+  for (const [field, key] of [
+    ["name", "skillName"],
+    ["name_ar", "skillNameArabic"],
+    ["icon_url", "skillIconUrl"]
+  ]) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "form-field";
+    const id = `site-skill-${field}-${Math.random().toString(36).slice(2, 9)}`;
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.dataset.adminI18n = key;
+    const input = document.createElement("input");
+    input.id = id;
+    input.dataset.skillField = field;
+    input.value = skill[field] || "";
+    if (field === "name_ar") input.dir = "rtl";
+    if (field === "icon_url") input.placeholder = "imgs/toolkit/icon.svg";
+    wrapper.append(label, input);
+    row.append(wrapper);
+  }
+
+  const removeButton = document.createElement("button");
+  removeButton.className = "button button-danger";
+  removeButton.type = "button";
+  removeButton.dataset.adminI18n = "removeSkill";
+  removeButton.addEventListener("click", () => row.remove());
+  row.append(removeButton);
+  return row;
+}
+
+function renderSiteContentEditor() {
+  siteContentForm.hidden = false;
+  document.getElementById("site-brand-first").value = siteContentState.brand.first || "";
+  document.getElementById("site-brand-last").value = siteContentState.brand.last || "";
+  const mediaFields = {
+    "site-hero-image": siteContentState.media.heroImage,
+    "site-about-image": siteContentState.media.aboutImage,
+    "site-cv-url": siteContentState.media.cvUrl
+  };
+  Object.entries(mediaFields).forEach(([id, value]) => {
+    document.getElementById(id).value = value || "";
+  });
+  const cvLink = document.getElementById("current-cv-link");
+  cvLink.href = siteContentState.media.cvUrl || "#";
+  cvLink.hidden = !siteContentState.media.cvUrl;
+
+  const siteLinks = [
+    ["whatsapp", "whatsappLink"],
+    ["email", "emailLink"],
+    ["instagram", "instagramLink"],
+    ["facebook", "facebookLink"],
+    ["youtube", "youtubeLink"],
+    ["behance", "behanceLink"],
+    ["linkedin", "linkedinLink"]
+  ];
+  siteLinksFields.replaceChildren(...siteLinks.map(([key, labelKey]) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "form-field";
+    const id = `site-link-${key}`;
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.dataset.adminI18n = labelKey;
+    const input = document.createElement("input");
+    input.id = id;
+    input.dataset.siteLinkField = key;
+    input.type = "text";
+    input.inputMode = "url";
+    input.value = siteContentState.links[key] || "";
+    wrapper.append(label, input);
+    return wrapper;
+  }));
+
+  siteSkillsEditor.replaceChildren(...siteContentState.skills.map(createSiteSkillRow));
+
+  const groups = new Map();
+  Object.keys(window.portfolioTranslations.en).forEach((key) => {
+    const group = getCopyGroup(key);
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(createSiteCopyField(key));
+  });
+
+  siteCopyGroups.replaceChildren(...Array.from(groups, ([groupKey, fields]) => {
+    const details = document.createElement("details");
+    details.className = "site-copy-group";
+    details.dataset.copyGroup = groupKey;
+    const summary = document.createElement("summary");
+    summary.dataset.adminI18n = groupKey;
+    const content = document.createElement("div");
+    content.className = "site-copy-grid";
+    content.append(...fields);
+    details.append(summary, content);
+    return details;
+  }));
+
+  applyAdminLanguage(currentLanguage);
+}
+
+function safeSiteAsset(value, fieldKey, mediaType) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "https:") {
+      throw new AdminValidationError("httpsRequired", { fieldKey });
+    }
+    if (mediaType === "pdf" && !url.pathname.toLowerCase().endsWith(".pdf")) {
+      throw new AdminValidationError("invalidMediaPath", { fieldKey });
+    }
+    return url.href;
+  } catch (error) {
+    if (error instanceof AdminValidationError) throw error;
+  }
+
+  const allowedExtension = mediaType === "pdf"
+    ? /\.pdf$/i
+    : /\.(png|jpe?g|gif|webp|svg)$/i;
+  if (
+    !/^(?:imgs|documents)\//.test(trimmed) ||
+    trimmed.includes("..") ||
+    trimmed.includes("\\") ||
+    !/^[A-Za-z0-9._/%-]+$/.test(trimmed) ||
+    !allowedExtension.test(trimmed)
+  ) {
+    throw new AdminValidationError("invalidMediaPath", { fieldKey });
+  }
+  return trimmed;
+}
+
+function safeSiteLink(value, fieldKey) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const address = fieldKey === "emailLink" && !trimmed.startsWith("mailto:")
+    ? `mailto:${trimmed}`
+    : trimmed;
+
+  try {
+    const url = new URL(address);
+    const validProtocol = fieldKey === "emailLink"
+      ? url.protocol === "mailto:"
+      : url.protocol === "https:";
+    if (!validProtocol) throw new Error("Unsupported link protocol");
+    return url.href;
+  } catch {
+    throw new AdminValidationError("invalidUrl", { fieldKey });
+  }
+}
+
+async function loadSiteContent() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("portfolio_content")
+      .select("value")
+      .eq("key", "main")
+      .maybeSingle();
+    if (error) throw error;
+
+    siteContentState = mergeAdminSiteContent(data?.value);
+    renderSiteContentEditor();
+    siteContentStatus.textContent = "";
+    siteContentStatus.classList.remove("is-error");
+  } catch (error) {
+    console.error("Could not load website settings:", error);
+    const missingTable = error.code === "42P01" || error.code === "PGRST205";
+    siteContentStatus.textContent = missingTable
+      ? translate("schemaUpdateRequired")
+      : translate("siteContentLoadFailed", { error: error.message || translate("unknownError") });
+    siteContentStatus.classList.add("is-error");
+  }
+}
+
+function applyDynamicAdminTranslations() {
+  siteContentForm.querySelectorAll("[data-admin-i18n]").forEach((element) => {
+    element.textContent = translate(element.dataset.adminI18n);
+  });
+  siteContentForm.querySelectorAll("[data-copy-language]").forEach((label) => {
+    const language = label.dataset.copyLanguage === "en" ? "englishText" : "arabicText";
+    label.textContent = `${translate(language)} · ${label.dataset.copyLabel}`;
+  });
+}
+
+async function saveSiteContent(event) {
+  event.preventDefault();
+  if (!siteContentState) return;
+  siteContentSaveButton.disabled = true;
+  siteContentSaveButton.textContent = translate("savingSiteContent");
+  setMessage("");
+  siteContentStatus.textContent = "";
+  siteContentStatus.classList.remove("is-error");
+  let uploadedCvPath = null;
+
+  try {
+    const nextContent = {
+      translations: { en: {}, ar: {} },
+      brand: {
+        first: document.getElementById("site-brand-first").value.trim(),
+        last: document.getElementById("site-brand-last").value.trim()
+      },
+      media: {
+        heroImage: safeSiteAsset(document.getElementById("site-hero-image").value, "heroImageUrl", "image"),
+        aboutImage: safeSiteAsset(document.getElementById("site-about-image").value, "aboutImageUrl", "image"),
+        cvUrl: safeSiteAsset(document.getElementById("site-cv-url").value, "cvUrl", "pdf")
+      },
+      links: {},
+      skills: []
+    };
+
+    siteContentForm.querySelectorAll("[data-copy-key]").forEach((input) => {
+      nextContent.translations[input.dataset.copyLanguage][input.dataset.copyKey] = input.value.trim();
+    });
+
+    siteContentForm.querySelectorAll("[data-site-link-field]").forEach((input) => {
+      nextContent.links[input.dataset.siteLinkField] = safeSiteLink(input.value, `${input.dataset.siteLinkField}Link`);
+    });
+
+    siteSkillsEditor.querySelectorAll(".site-skill-row").forEach((row) => {
+      const skill = {};
+      row.querySelectorAll("[data-skill-field]").forEach((input) => {
+        skill[input.dataset.skillField] = input.value.trim();
+      });
+      if (!skill.name) throw new AdminValidationError("skillNameRequired");
+      skill.name_ar = skill.name_ar || null;
+      skill.icon_url = safeSiteAsset(skill.icon_url || "", "skillIconUrl", "image");
+      nextContent.skills.push(skill);
+    });
+
+    const cvFile = document.getElementById("site-cv-file").files[0];
+    if (cvFile) {
+      if (
+        !cvFile.name.toLowerCase().endsWith(".pdf") ||
+        (cvFile.type && cvFile.type !== "application/pdf") ||
+        cvFile.size > 15 * 1024 * 1024
+      ) {
+        throw new AdminValidationError("invalidCV");
+      }
+
+      const suffix = window.crypto && typeof window.crypto.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const filePath = `cv/${suffix}.pdf`;
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from("portfolio-assets")
+        .upload(filePath, cvFile, { contentType: "application/pdf", upsert: false });
+      if (uploadError) {
+        throw new AdminValidationError("cvUploadFailed", { error: uploadError.message || translate("unknownError") });
+      }
+      uploadedCvPath = filePath;
+
+      const publicUrl = supabaseClient.storage.from("portfolio-assets").getPublicUrl(filePath).data.publicUrl;
+      if (!publicUrl) throw new AdminValidationError("cvUploadFailed", { error: translate("unknownError") });
+      nextContent.media.cvUrl = publicUrl;
+    }
+
+    const { error } = await supabaseClient
+      .from("portfolio_content")
+      .upsert({ key: "main", value: nextContent }, { onConflict: "key" });
+    if (error) throw error;
+
+    uploadedCvPath = null;
+    siteContentState = nextContent;
+    document.getElementById("site-cv-url").value = nextContent.media.cvUrl || "";
+    document.getElementById("site-cv-file").value = "";
+    renderSiteContentEditor();
+    siteContentStatus.textContent = translate("siteContentSaved");
+  } catch (error) {
+    console.error("Could not save website content:", error);
+    if (uploadedCvPath) {
+      try {
+        const { error: cleanupError } = await supabaseClient.storage
+          .from("portfolio-assets")
+          .remove([uploadedCvPath]);
+        if (cleanupError) console.error("Could not remove the unused uploaded CV:", cleanupError);
+      } catch (cleanupError) {
+        console.error("Could not remove the unused uploaded CV:", cleanupError);
+      }
+    }
+    if (error instanceof AdminValidationError) {
+      setMessage(error.translationKey, true, error.translationParams);
+    } else {
+      siteContentStatus.textContent = translate("siteContentSaveFailed", {
+        error: error.message || translate("unknownError")
+      });
+      siteContentStatus.classList.add("is-error");
+    }
+  } finally {
+    siteContentSaveButton.disabled = false;
+    siteContentSaveButton.textContent = translate("saveSiteContent");
+  }
 }
 
 function applyAdminLanguage(language) {
@@ -243,6 +752,7 @@ function applyAdminLanguage(language) {
   if (currentMessage) renderMessage();
   renderProjectListStatus();
   renderAdminProjects();
+  applyDynamicAdminTranslations();
 }
 
 function readSavedLanguage() {
@@ -328,18 +838,65 @@ function safeExternalUrl(value, fieldName) {
   return url.href;
 }
 
+function safeMediaUrl(value, fieldName, mediaType) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  let url;
+  try {
+    url = new URL(trimmed);
+    if (url.protocol !== "https:") {
+      throw new AdminValidationError("httpsRequired", { fieldKey: fieldName });
+    }
+    return url.href;
+  } catch (error) {
+    if (error instanceof AdminValidationError) throw error;
+  }
+
+  const isVideo = mediaType === "video";
+  const validExtension = isVideo ? /\.(mp4|webm)$/i : /\.(png|jpe?g|gif|webp)$/i;
+  if (
+    !trimmed.startsWith("imgs/portfolio/") ||
+    trimmed.includes("..") ||
+    trimmed.includes("\\") ||
+    !validExtension.test(trimmed) ||
+    !/^[A-Za-z0-9._/-]+$/.test(trimmed)
+  ) {
+    throw new AdminValidationError("invalidMediaPath", { fieldKey: fieldName });
+  }
+  return trimmed;
+}
+
 function createAdminProject(project) {
   const row = document.createElement("article");
   row.className = "admin-project-row";
+
+  const previewUrl = project.image_url || project.poster_url;
+  if (previewUrl) {
+    const preview = document.createElement("img");
+    preview.className = "admin-project-preview";
+    preview.src = previewUrl;
+    preview.alt = "";
+    preview.loading = "lazy";
+    preview.addEventListener("error", () => preview.remove(), { once: true });
+    row.append(preview);
+  } else if (project.video_url) {
+    const videoLabel = document.createElement("span");
+    videoLabel.className = "admin-project-video-label";
+    videoLabel.textContent = "▶";
+    videoLabel.setAttribute("aria-hidden", "true");
+    row.append(videoLabel);
+  }
 
   const details = document.createElement("div");
   details.className = "admin-project-details";
 
   const title = document.createElement("h4");
-  title.textContent = project.title;
+  title.textContent = project.title_ar && currentLanguage === "ar" ? project.title_ar : project.title;
 
   const info = document.createElement("p");
-  info.textContent = `${project.category} · ${translate(project.is_published ? "published" : "draft")}`;
+  const category = project.category_ar && currentLanguage === "ar" ? project.category_ar : project.category;
+  info.textContent = `${category} · ${translate(project.is_published ? "published" : "draft")}`;
 
   details.append(title, info);
 
@@ -352,15 +909,39 @@ function createAdminProject(project) {
   editButton.textContent = translate("edit");
   editButton.addEventListener("click", () => startEditing(project));
 
+  const visibilityButton = document.createElement("button");
+  visibilityButton.className = "button button-outline";
+  visibilityButton.type = "button";
+  visibilityButton.textContent = translate(project.is_published ? "hideProject" : "publishFromList");
+  visibilityButton.addEventListener("click", () => toggleProjectVisibility(project, visibilityButton));
+
   const deleteButton = document.createElement("button");
   deleteButton.className = "button button-danger";
   deleteButton.type = "button";
   deleteButton.textContent = translate("delete");
   deleteButton.addEventListener("click", () => deleteProject(project));
 
-  actions.append(editButton, deleteButton);
+  actions.append(visibilityButton, editButton, deleteButton);
   row.append(details, actions);
   return row;
+}
+
+async function toggleProjectVisibility(project, button) {
+  button.disabled = true;
+  try {
+    const { error } = await supabaseClient
+      .from("projects")
+      .update({ is_published: !project.is_published })
+      .eq("id", project.id);
+    if (error) throw error;
+
+    setMessage("projectVisibilityUpdated");
+    await loadAdminProjects();
+  } catch (error) {
+    console.error("Could not update project visibility:", error);
+    setError(error, "saveProjectFailed");
+    button.disabled = false;
+  }
 }
 
 async function loadAdminProjects() {
@@ -378,9 +959,81 @@ async function loadAdminProjects() {
     adminProjects = data;
     renderAdminProjects();
     setProjectListStatus(data.length ? "" : "noProjects");
+
+    const { data: setting, error: settingsError } = await supabaseClient
+      .from("portfolio_settings")
+      .select("value")
+      .eq("key", "legacy-projects-imported")
+      .maybeSingle();
+    if (settingsError) throw settingsError;
+    importProjectsButton.hidden = setting?.value === true;
   } catch (error) {
     console.error("Could not load admin projects:", error);
-    setProjectListStatus("loadProjectsFailed", { error: error.message || translate("unknownError") });
+    const schemaMissing = error.code === "42P01" || error.code === "42703" || error.code === "PGRST204" || error.code === "PGRST205";
+    if (schemaMissing) {
+      setProjectListStatus("schemaUpdateRequired");
+      importProjectsButton.hidden = false;
+    } else {
+      setProjectListStatus("loadProjectsFailed", { error: error.message || translate("unknownError") });
+    }
+  }
+}
+
+async function importLegacyProjects() {
+  if (!Array.isArray(window.portfolioFeaturedProjects)) {
+    setMessage("schemaUpdateRequired", true);
+    return;
+  }
+  if (!window.confirm(translate("importExistingConfirm"))) return;
+
+  importProjectsButton.disabled = true;
+  importProjectsButton.textContent = translate("importingProjects");
+  setMessage("");
+
+  try {
+    const projects = window.portfolioFeaturedProjects.map((project, index) => {
+      const mediaPath = project.image_url || project.video_url;
+      return {
+        title: project.title.en,
+        title_ar: project.title.ar || null,
+        category: project.category.en,
+        category_ar: project.category.ar || null,
+        description: project.description.en,
+        description_ar: project.description.ar || null,
+        image_url: project.image_url || null,
+        video_url: project.video_url || null,
+        poster_url: project.poster_url || null,
+        project_url: null,
+        source_url: null,
+        sort_order: (index + 1) * 10,
+        is_featured: true,
+        is_published: true,
+        legacy_key: `featured:${mediaPath}`
+      };
+    });
+
+    const { error: importError } = await supabaseClient
+      .from("projects")
+      .upsert(projects, { onConflict: "legacy_key", ignoreDuplicates: true });
+    if (importError) throw importError;
+
+    const { error: settingsError } = await supabaseClient
+      .from("portfolio_settings")
+      .upsert({ key: "legacy-projects-imported", value: true }, { onConflict: "key" });
+    if (settingsError) throw settingsError;
+
+    setMessage("importedProjects");
+    await loadAdminProjects();
+  } catch (error) {
+    console.error("Could not import existing portfolio projects:", error);
+    if (error.code === "42P01" || error.code === "42703" || error.code === "23514" || error.code === "PGRST204" || error.code === "PGRST205") {
+      setMessage("schemaUpdateRequired", true);
+    } else {
+      setError(error, "saveProjectFailed");
+    }
+  } finally {
+    importProjectsButton.disabled = false;
+    importProjectsButton.textContent = translate("importExistingProjects");
   }
 }
 
@@ -388,9 +1041,14 @@ function startEditing(project) {
   editingId = project.id;
   document.getElementById("project-id").value = project.id;
   document.getElementById("project-title").value = project.title;
+  document.getElementById("project-title-ar").value = project.title_ar || "";
   document.getElementById("project-category").value = project.category;
+  document.getElementById("project-category-ar").value = project.category_ar || "";
   document.getElementById("project-description").value = project.description;
+  document.getElementById("project-description-ar").value = project.description_ar || "";
   document.getElementById("project-image").value = project.image_url || "";
+  document.getElementById("project-video").value = project.video_url || "";
+  document.getElementById("project-poster").value = project.poster_url || "";
   document.getElementById("project-link").value = project.project_url || "";
   document.getElementById("source-link").value = project.source_url || "";
   document.getElementById("project-order").value = String(project.sort_order);
@@ -438,7 +1096,7 @@ async function verifyAdministrator(user) {
 
   loginForm.hidden = true;
   dashboard.hidden = false;
-  await loadAdminProjects();
+  await Promise.all([loadAdminProjects(), loadSiteContent()]);
   return true;
 }
 
@@ -504,9 +1162,14 @@ projectForm.addEventListener("submit", async (event) => {
     const formData = new FormData(projectForm);
     const project = {
       title: formData.get("title").trim(),
+      title_ar: formData.get("title_ar").trim() || null,
       category: formData.get("category").trim(),
+      category_ar: formData.get("category_ar").trim() || null,
       description: formData.get("description").trim(),
-      image_url: safeExternalUrl(formData.get("image_url"), "coverImageUrl"),
+      description_ar: formData.get("description_ar").trim() || null,
+      image_url: safeMediaUrl(formData.get("image_url"), "coverImageUrl", "image"),
+      video_url: safeMediaUrl(formData.get("video_url"), "videoUrl", "video"),
+      poster_url: safeMediaUrl(formData.get("poster_url"), "videoPosterUrl", "image"),
       project_url: safeExternalUrl(formData.get("project_url"), "projectUrl"),
       source_url: safeExternalUrl(formData.get("source_url"), "sourceUrl"),
       sort_order: Number.parseInt(formData.get("sort_order"), 10) || 0,
@@ -530,6 +1193,25 @@ projectForm.addEventListener("submit", async (event) => {
 });
 
 cancelEditButton.addEventListener("click", resetProjectForm);
+importProjectsButton.addEventListener("click", importLegacyProjects);
+document.getElementById("add-site-skill").addEventListener("click", () => {
+  siteSkillsEditor.append(createSiteSkillRow());
+  applyDynamicAdminTranslations();
+});
+document.getElementById("site-copy-search").addEventListener("input", (event) => {
+  const search = event.target.value.trim().toLowerCase();
+  siteCopyGroups.querySelectorAll(".site-copy-group").forEach((group) => {
+    let visibleFields = 0;
+    group.querySelectorAll(".site-copy-field").forEach((field) => {
+      const visible = !search || field.dataset.copySearch.includes(search);
+      field.hidden = !visible;
+      if (visible) visibleFields += 1;
+    });
+    group.hidden = visibleFields === 0;
+    if (search && visibleFields > 0) group.open = true;
+  });
+});
+siteContentForm.addEventListener("submit", saveSiteContent);
 
 document.getElementById("sign-out").addEventListener("click", async () => {
   try {

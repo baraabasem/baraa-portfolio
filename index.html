@@ -14,7 +14,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
-    <script src="js/script.js" defer></script>
+    <script src="js/site-defaults.js" defer></script>
+    <script src="js/featured-projects.js" defer></script>
+    <script src="js/script.js?v=site-content-1" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="skipLink">Skip to content</a>
@@ -23,7 +25,7 @@
       <nav class="site-nav" aria-label="Main navigation" data-i18n-aria="mainNavigation">
         <a class="brand" href="#home" aria-label="Baraa Abu Taima, home" data-i18n-aria="brandHome">
           <span class="brand-mark" aria-hidden="true">B</span>
-          <span class="brand-name">Baraa <strong>Abu Taima</strong></span>
+          <span class="brand-name"><span data-site-brand="first">Baraa</span> <strong data-site-brand="last">Abu Taima</strong></span>
         </a>
 
         <ul class="nav-links" id="primary-navigation">
@@ -79,7 +81,7 @@
           <svg class="hero-accent-shape" viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true">
             <path d="M 404 12 C 452 0 519 5 549 39 C 581 76 560 137 544 190 C 525 251 520 317 499 374 C 480 424 450 449 405 449 C 350 450 302 432 248 418 C 203 405 168 378 144 341 C 114 295 90 256 73 224 C 51 178 90 156 128 140 C 171 122 225 112 273 97 C 329 79 357 50 393 23 C 397 19 401 15 404 12 Z"></path>
           </svg>
-          <img class="hero-portrait" src="imgs/mypic.png" alt="">
+          <img class="hero-portrait" src="imgs/mypic.png" alt="" data-site-image="heroImage">
         </div>
       </section>
 
@@ -112,7 +114,7 @@
       <section class="about section-wrap section-spacing" id="about" aria-labelledby="about-title">
         <div class="about-visual">
           <div class="about-visual-frame">
-            <img src="imgs/Design%20team-amico.png" alt="Illustration of a creative team working together" data-i18n-alt="aboutIllustration">
+            <img src="imgs/Design%20team-amico.png" alt="Illustration of a creative team working together" data-i18n-alt="aboutIllustration" data-site-image="aboutImage">
             <span class="about-stamp"><span data-i18n="curiosity">Curiosity</span><span data-i18n="meetsCraft">meets craft</span></span>
           </div>
         </div>
@@ -194,6 +196,20 @@
           <li><img src="imgs/St.png" alt=""><span>Adobe Stock</span></li>
           <li><img src="imgs/html.png" alt=""><span>HTML</span></li>
           <li><img src="imgs/css.png" alt=""><span>CSS</span></li>
+          <li><img src="imgs/toolkit/java.svg" alt=""><span>Java</span></li>
+          <li><img src="imgs/toolkit/csharp.svg" alt=""><span>C#</span></li>
+          <li><img src="imgs/toolkit/php.svg" alt=""><span>PHP</span></li>
+          <li><img src="imgs/toolkit/sql.svg" alt=""><span>SQL</span></li>
+          <li><img src="imgs/toolkit/vscode.svg" alt=""><span>Visual Studio Code</span></li>
+          <li><img src="imgs/toolkit/visual-studio.svg" alt=""><span>Visual Studio</span></li>
+          <li><img src="imgs/toolkit/replit.svg" alt=""><span>Replit</span></li>
+          <li><img src="imgs/toolkit/xampp.svg" alt=""><span>XAMPP</span></li>
+          <li><img src="imgs/toolkit/supabase.svg" alt=""><span>Supabase</span></li>
+          <li><img src="imgs/toolkit/figma.svg" alt=""><span>Figma</span></li>
+          <li><img src="imgs/toolkit/word.svg" alt=""><span>Microsoft Word</span></li>
+          <li><img src="imgs/toolkit/excel.svg" alt=""><span>Microsoft Excel</span></li>
+          <li><img src="imgs/toolkit/powerpoint.svg" alt=""><span>Microsoft PowerPoint</span></li>
+          <li><img src="imgs/toolkit/access.svg" alt=""><span>Microsoft Access</span></li>
         </ul>
       </section>
 
@@ -235,10 +251,10 @@
             <p class="contact-copy" data-i18n="contactDescription">For creative projects, collaborations, or a friendly hello, message me on WhatsApp.</p>
           </div>
           <div class="contact-actions">
-            <a class="button button-light" href="https://wa.me/972598387931" target="_blank" rel="noopener noreferrer">
+            <a class="button button-light" href="https://wa.me/972598387931" data-site-link="whatsapp" target="_blank" rel="noopener noreferrer">
               <span data-i18n="messageWhatsApp">Message me on WhatsApp</span><span aria-hidden="true">↗</span>
             </a>
-            <a class="button button-cv" href="documents/Baraa-Abu-Taima-CV.pdf" download="Baraa-Abu-Taima-CV.pdf" target="_blank" rel="noopener noreferrer">
+            <a class="button button-cv" href="documents/Baraa-Abu-Taima-CV.pdf" data-site-link="cv" target="_blank" rel="noopener noreferrer">
               <span data-i18n="downloadCV">Download CV</span><span aria-hidden="true">↓</span>
             </a>
           </div>
@@ -250,38 +266,50 @@
       <div class="section-wrap footer-inner">
         <a class="brand footer-brand" href="#home">
           <span class="brand-mark" aria-hidden="true">B</span>
-          <span class="brand-name">Baraa <strong>Abu Taima</strong></span>
+          <span class="brand-name"><span data-site-brand="first">Baraa</span> <strong data-site-brand="last">Abu Taima</strong></span>
         </a>
         <p data-i18n="footerSlogan">Thoughtful design, made with care.</p>
         <div class="social-links" aria-label="Social media" data-i18n-aria="socialMedia">
-          <a href="https://wa.me/972598387931" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" data-i18n-aria="whatsapp">
+          <a href="https://wa.me/972598387931" data-site-link="whatsapp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" data-i18n-aria="whatsapp">
             <img src="imgs/whatsapp.svg" alt="">
           </a>
-          <a href="mailto:baraa.basem203@gmail.com" aria-label="Email" data-i18n-aria="email">
+          <a href="mailto:baraa.basem203@gmail.com" data-site-link="email" aria-label="Email" data-i18n-aria="email">
             <img src="imgs/email.svg" alt="">
           </a>
-          <a href="https://www.instagram.com/baraa.tuaima?knvt=MWNsOHc4Y29iY2pjag==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-i18n-aria="instagram">
+          <a href="https://www.instagram.com/baraa.tuaima?knvt=MWNsOHc4Y29iY2pjag==" data-site-link="instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-i18n-aria="instagram">
             <img src="imgs/instagram.png" alt="">
           </a>
-          <a href="https://www.facebook.com/share/1DkXdAd6BN/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" data-i18n-aria="facebook">
+          <a href="https://www.facebook.com/share/1DkXdAd6BN/" data-site-link="facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook" data-i18n-aria="facebook">
             <img src="imgs/facebook.png" alt="">
           </a>
-          <a href="https://youtube.com/@engbaraatuaima7?si=dVn_BcZ2o39sz-l3" target="_blank" rel="noopener noreferrer" aria-label="YouTube" data-i18n-aria="youtube">
+          <a href="https://youtube.com/@engbaraatuaima7?si=dVn_BcZ2o39sz-l3" data-site-link="youtube" target="_blank" rel="noopener noreferrer" aria-label="YouTube" data-i18n-aria="youtube">
             <img src="imgs/youtube.png" alt="">
           </a>
-          <a href="https://www.behance.net/491ec8bc" target="_blank" rel="noopener noreferrer" aria-label="Behance" data-i18n-aria="behance">
+          <a href="https://www.behance.net/491ec8bc" data-site-link="behance" target="_blank" rel="noopener noreferrer" aria-label="Behance" data-i18n-aria="behance">
             <img src="imgs/behance.png" alt="">
           </a>
-          <a href="https://www.linkedin.com/in/baraa-b-a-abu-taima-989a65262?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-i18n-aria="linkedin">
+          <a href="https://www.linkedin.com/in/baraa-b-a-abu-taima-989a65262?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android" data-site-link="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" data-i18n-aria="linkedin">
             <img src="imgs/linkedin.png" alt="">
           </a>
         </div>
         <a class="admin-link" href="admin.html" data-i18n="siteAdmin">Site admin</a>
       </div>
       <div class="section-wrap footer-bottom">
-        <span><span data-i18n="copyright">©</span> <span id="current-year">2026</span> Baraa Abu Taima</span>
+        <span><span data-i18n="copyright">©</span> <span id="current-year">2026</span> <span data-site-brand="full">Baraa Abu Taima</span></span>
         <a href="#home" data-i18n="backToTop">Back to top ↑</a>
       </div>
     </footer>
+
+    <dialog class="project-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+      <button class="project-dialog-close" type="button" aria-label="Close project preview">
+        <span aria-hidden="true">×</span>
+      </button>
+      <div class="project-dialog-media" id="project-dialog-media"></div>
+      <div class="project-dialog-content">
+        <p class="project-category" id="project-dialog-category"></p>
+        <h2 id="project-dialog-title"></h2>
+        <p id="project-dialog-description"></p>
+      </div>
+    </dialog>
   </body>
 </html>

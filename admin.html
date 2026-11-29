@@ -8,11 +8,13 @@
     <title>Site admin — Baraa Abu Taima</title>
     <link rel="icon" href="icons/favicon.png">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/admin.css?v=admin-theme-2">
+    <link rel="stylesheet" href="css/admin.css?v=admin-projects-3">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
-    <script src="js/admin.js?v=admin-theme-2" defer></script>
+    <script src="js/site-defaults.js" defer></script>
+    <script src="js/featured-projects.js" defer></script>
+    <script src="js/admin.js?v=admin-projects-3" defer></script>
   </head>
   <body class="admin-page">
     <header class="site-header">
@@ -80,16 +82,36 @@
                 <input id="project-title" name="title" maxlength="120" required>
               </div>
               <div class="form-field">
+                <label for="project-title-ar" data-admin-i18n="projectNameArabic">Project name (Arabic)</label>
+                <input id="project-title-ar" name="title_ar" maxlength="120" dir="rtl">
+              </div>
+              <div class="form-field">
                 <label for="project-category" data-admin-i18n="category">Category</label>
                 <input id="project-category" name="category" maxlength="80" placeholder="Brand identity" data-admin-i18n-placeholder="categoryPlaceholder" required>
+              </div>
+              <div class="form-field">
+                <label for="project-category-ar" data-admin-i18n="categoryArabic">Category (Arabic)</label>
+                <input id="project-category-ar" name="category_ar" maxlength="80" dir="rtl">
               </div>
               <div class="form-field form-field-wide">
                 <label for="project-description" data-admin-i18n="shortDescription">Short description</label>
                 <textarea id="project-description" name="description" rows="3" maxlength="800" required></textarea>
               </div>
               <div class="form-field form-field-wide">
-                <label for="project-image"><span data-admin-i18n="coverImageUrl">Cover image URL</span> <span data-admin-i18n="optionalHttps">(optional, HTTPS)</span></label>
-                <input id="project-image" name="image_url" type="url" placeholder="https://example.com/image.jpg">
+                <label for="project-description-ar" data-admin-i18n="descriptionArabic">Short description (Arabic)</label>
+                <textarea id="project-description-ar" name="description_ar" rows="3" maxlength="800" dir="rtl"></textarea>
+              </div>
+              <div class="form-field form-field-wide">
+                <label for="project-image"><span data-admin-i18n="coverImageUrl">Cover image URL</span> <span data-admin-i18n="optionalMedia">(optional, HTTPS or site file path)</span></label>
+                <input id="project-image" name="image_url" type="text" inputmode="url" placeholder="imgs/portfolio/project.jpg or https://example.com/project.jpg">
+              </div>
+              <div class="form-field">
+                <label for="project-video"><span data-admin-i18n="videoUrl">Video URL</span> <span data-admin-i18n="optional">(optional)</span></label>
+                <input id="project-video" name="video_url" type="text" inputmode="url" placeholder="imgs/portfolio/project.mp4">
+              </div>
+              <div class="form-field">
+                <label for="project-poster"><span data-admin-i18n="videoPosterUrl">Video poster URL</span> <span data-admin-i18n="optional">(optional)</span></label>
+                <input id="project-poster" name="poster_url" type="text" inputmode="url" placeholder="imgs/portfolio/project-poster.jpg">
               </div>
               <div class="form-field">
                 <label for="project-link"><span data-admin-i18n="projectUrl">Project URL</span> <span data-admin-i18n="optional">(optional)</span></label>
@@ -115,11 +137,79 @@
           </form>
 
           <div class="project-list-heading">
-            <h3 data-admin-i18n="allProjects">All projects</h3>
-            <p data-admin-i18n="draftsDescription">Drafts are only visible here. Published projects appear in the Work section.</p>
+            <div>
+              <h3 data-admin-i18n="allProjects">All projects</h3>
+              <p data-admin-i18n="draftsDescription">Drafts are only visible here. Published projects appear in the Work section.</p>
+            </div>
+            <button class="button button-outline" id="import-existing-projects" type="button" data-admin-i18n="importExistingProjects">Import existing site projects</button>
           </div>
           <p class="admin-list-status" id="project-list-status" role="status" aria-live="polite"></p>
           <div class="admin-project-list" id="admin-project-list"></div>
+
+          <details class="site-content-editor" id="site-content-editor">
+            <summary data-admin-i18n="siteContentTitle">Website content and settings</summary>
+            <p class="site-content-intro" data-admin-i18n="siteContentDescription">Edit the website text in both languages, media, links, skills, and CV.</p>
+            <p class="admin-list-status" id="site-content-status" role="status" aria-live="polite"></p>
+            <form id="site-content-form" hidden>
+              <section class="content-editor-section">
+                <h3 data-admin-i18n="siteMediaTitle">Images and CV</h3>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="site-hero-image" data-admin-i18n="heroImageUrl">Hero image URL</label>
+                    <input id="site-hero-image" name="heroImage" type="text" inputmode="url">
+                  </div>
+                  <div class="form-field">
+                    <label for="site-about-image" data-admin-i18n="aboutImageUrl">About image URL</label>
+                    <input id="site-about-image" name="aboutImage" type="text" inputmode="url">
+                  </div>
+                  <div class="form-field form-field-wide">
+                    <label for="site-cv-url" data-admin-i18n="cvUrl">Current CV URL or site path</label>
+                    <input id="site-cv-url" name="cvUrl" type="text" inputmode="url">
+                    <a id="current-cv-link" href="documents/Baraa-Abu-Taima-CV.pdf" target="_blank" rel="noopener noreferrer" data-admin-i18n="viewCurrentCV">View current CV</a>
+                  </div>
+                  <div class="form-field form-field-wide">
+                    <label for="site-cv-file" data-admin-i18n="uploadCV">Upload replacement PDF (max 15 MB)</label>
+                    <input id="site-cv-file" name="cvFile" type="file" accept="application/pdf,.pdf">
+                  </div>
+                </div>
+              </section>
+
+              <section class="content-editor-section">
+                <h3 data-admin-i18n="siteLinksTitle">Contact and social links</h3>
+                <div class="form-grid" id="site-links-fields"></div>
+                <div class="form-grid site-brand-fields">
+                  <div class="form-field">
+                    <label for="site-brand-first" data-admin-i18n="brandFirstName">First name</label>
+                    <input id="site-brand-first" type="text" maxlength="60">
+                  </div>
+                  <div class="form-field">
+                    <label for="site-brand-last" data-admin-i18n="brandLastName">Last name</label>
+                    <input id="site-brand-last" type="text" maxlength="80">
+                  </div>
+                </div>
+              </section>
+
+              <section class="content-editor-section">
+                <div class="content-section-heading">
+                  <h3 data-admin-i18n="siteSkillsTitle">Skills and tools</h3>
+                  <button class="button button-outline" id="add-site-skill" type="button" data-admin-i18n="addSkill">Add skill</button>
+                </div>
+                <div class="site-skills-editor" id="site-skills-editor"></div>
+              </section>
+
+              <section class="content-editor-section">
+                <h3 data-admin-i18n="siteCopyTitle">All website text</h3>
+                <p data-admin-i18n="siteCopyDescription">Search a label, then edit its English and Arabic versions.</p>
+                <label for="site-copy-search" data-admin-i18n="searchSiteCopy">Search website text</label>
+                <input id="site-copy-search" type="search" autocomplete="off">
+                <div class="site-copy-groups" id="site-copy-groups"></div>
+              </section>
+
+              <div class="form-actions">
+                <button class="button button-primary" id="save-site-content" type="submit" data-admin-i18n="saveSiteContent">Save website changes</button>
+              </div>
+            </form>
+          </details>
         </section>
       </section>
     </main>
