@@ -68,6 +68,7 @@ const translations = {
     siteContentTitle: "Website content and settings",
     siteContentDescription: "Edit the website text in both languages, media, links, skills, and CV.",
     siteMediaTitle: "Images and CV",
+    brandImageUrl: "Profile photo URL or site path",
     heroImageUrl: "Hero image URL",
     aboutImageUrl: "About image URL",
     cvUrl: "Current CV URL or site path",
@@ -199,6 +200,7 @@ const translations = {
     siteContentTitle: "محتوى الموقع وإعداداته",
     siteContentDescription: "عدّل نصوص الموقع باللغتين والصور والروابط والمهارات والسيرة الذاتية.",
     siteMediaTitle: "الصور والسيرة الذاتية",
+    brandImageUrl: "رابط الصورة الشخصية أو مسارها داخل الموقع",
     heroImageUrl: "رابط صورة الواجهة",
     aboutImageUrl: "رابط صورة نبذة عني",
     cvUrl: "رابط أو مسار السيرة الذاتية الحالية",
@@ -391,7 +393,7 @@ function getCopyGroup(key) {
   if (/^skills/.test(key) || key === "designTools") return "contentSkills";
   if (/^(journey|listen|explore|refine|deliver)/.test(key)) return "contentJourney";
   if (/^(contact|messageWhatsApp)/.test(key)) return "contentContact";
-  if (/^(downloadCV|footer|socialMedia|whatsapp|email|instagram|facebook|youtube|behance|linkedin|siteAdmin|copyright|backToTop)/.test(key)) return "contentFooter";
+  if (/^(downloadCV|footer|socialMedia|whatsapp|email|instagram|facebook|youtube|behance|linkedin|copyright|backToTop)/.test(key)) return "contentFooter";
   return "contentOther";
 }
 
@@ -471,6 +473,7 @@ function renderSiteContentEditor() {
   document.getElementById("site-brand-first").value = siteContentState.brand.first || "";
   document.getElementById("site-brand-last").value = siteContentState.brand.last || "";
   const mediaFields = {
+    "site-brand-image": siteContentState.media.brandImage,
     "site-hero-image": siteContentState.media.heroImage,
     "site-about-image": siteContentState.media.aboutImage,
     "site-cv-url": siteContentState.media.cvUrl
@@ -635,6 +638,7 @@ async function saveSiteContent(event) {
         last: document.getElementById("site-brand-last").value.trim()
       },
       media: {
+        brandImage: safeSiteAsset(document.getElementById("site-brand-image").value, "brandImageUrl", "image"),
         heroImage: safeSiteAsset(document.getElementById("site-hero-image").value, "heroImageUrl", "image"),
         aboutImage: safeSiteAsset(document.getElementById("site-about-image").value, "aboutImageUrl", "image"),
         cvUrl: safeSiteAsset(document.getElementById("site-cv-url").value, "cvUrl", "pdf")

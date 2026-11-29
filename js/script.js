@@ -128,8 +128,26 @@ function applySiteContent() {
 
   document.querySelectorAll("[data-site-image]").forEach((image) => {
     const url = safeSiteHref(media[image.dataset.siteImage]);
-    if (url) image.src = url;
-    else image.removeAttribute("src");
+    const isBrandPhoto = image.classList.contains("brand-photo");
+    const brandMark = isBrandPhoto ? image.closest(".brand-mark") : null;
+    if (url) {
+      if (isBrandPhoto) {
+        image.hidden = false;
+        brandMark.classList.add("has-photo");
+        image.onerror = () => {
+          image.hidden = true;
+          brandMark.classList.remove("has-photo");
+        };
+      }
+      image.src = url;
+    } else {
+      image.removeAttribute("src");
+      if (isBrandPhoto) {
+        image.hidden = true;
+        image.onerror = null;
+        brandMark.classList.remove("has-photo");
+      }
+    }
   });
 
   document.querySelectorAll("[data-site-link]").forEach((link) => {

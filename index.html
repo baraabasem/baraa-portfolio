@@ -14,9 +14,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
-    <script src="js/site-defaults.js" defer></script>
+    <script src="js/site-defaults.js?v=brand-image-1" defer></script>
     <script src="js/featured-projects.js" defer></script>
-    <script src="js/script.js?v=site-content-1" defer></script>
+    <script src="js/script.js?v=site-content-2" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="skipLink">Skip to content</a>
@@ -24,7 +24,10 @@
     <header class="site-header">
       <nav class="site-nav" aria-label="Main navigation" data-i18n-aria="mainNavigation">
         <a class="brand" href="#home" aria-label="Baraa Abu Taima, home" data-i18n-aria="brandHome">
-          <span class="brand-mark" aria-hidden="true">B</span>
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-initial">B</span>
+            <img class="brand-photo" alt="" data-site-image="brandImage" hidden>
+          </span>
           <span class="brand-name"><span data-site-brand="first">Baraa</span> <strong data-site-brand="last">Abu Taima</strong></span>
         </a>
 
@@ -265,7 +268,10 @@
     <footer class="site-footer">
       <div class="section-wrap footer-inner">
         <a class="brand footer-brand" href="#home">
-          <span class="brand-mark" aria-hidden="true">B</span>
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-initial">B</span>
+            <img class="brand-photo" alt="" data-site-image="brandImage" hidden>
+          </span>
           <span class="brand-name"><span data-site-brand="first">Baraa</span> <strong data-site-brand="last">Abu Taima</strong></span>
         </a>
         <p data-i18n="footerSlogan">Thoughtful design, made with care.</p>
@@ -292,7 +298,6 @@
             <img src="imgs/linkedin.png" alt="">
           </a>
         </div>
-        <a class="admin-link" href="admin.html" data-i18n="siteAdmin">Site admin</a>
       </div>
       <div class="section-wrap footer-bottom">
         <span><span data-i18n="copyright">©</span> <span id="current-year">2026</span> <span data-site-brand="full">Baraa Abu Taima</span></span>

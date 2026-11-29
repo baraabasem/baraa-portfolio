@@ -94,7 +94,6 @@ window.portfolioTranslations = {
     youtube: "YouTube",
     behance: "Behance",
     linkedin: "LinkedIn",
-    siteAdmin: "Site admin",
     copyright: "©",
     backToTop: "Back to top ↑"
   },
@@ -193,7 +192,6 @@ window.portfolioTranslations = {
     youtube: "يوتيوب",
     behance: "بيهانس",
     linkedin: "لينكدإن",
-    siteAdmin: "إدارة الموقع",
     copyright: "©",
     backToTop: "العودة إلى الأعلى ↑"
   }
@@ -205,6 +203,7 @@ window.portfolioDefaultSiteContent = {
     last: "Abu Taima"
   },
   media: {
+    brandImage: null,
     heroImage: "imgs/mypic.png",
     aboutImage: "imgs/Design%20team-amico.png",
     cvUrl: "documents/Baraa-Abu-Taima-CV.pdf"
