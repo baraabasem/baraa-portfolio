@@ -7,6 +7,12 @@ const projectListStatus = document.getElementById("project-list-status");
 const saveButton = document.getElementById("save-project");
 const cancelEditButton = document.getElementById("cancel-edit");
 const importProjectsButton = document.getElementById("import-existing-projects");
+const projectImageUrlInput = document.getElementById("project-image");
+const projectImageFileInput = document.getElementById("project-image-file");
+const projectImageDropzone = document.getElementById("project-image-dropzone");
+const projectImagePreview = document.getElementById("project-image-preview");
+const projectImagePreviewImage = document.getElementById("project-image-preview-image");
+const projectImageUploadStatus = document.getElementById("project-image-upload-status");
 const siteContentForm = document.getElementById("site-content-form");
 const siteContentStatus = document.getElementById("site-content-status");
 const siteContentSaveButton = document.getElementById("save-site-content");
@@ -52,6 +58,12 @@ const translations = {
     shortDescription: "Short description",
     descriptionArabic: "Short description (Arabic)",
     coverImageUrl: "Cover image URL",
+    coverImageUploadPrompt: "Drop a cover image here or click to choose",
+    coverImageUploadHint: "JPG, PNG, or WebP · Max 15 MB",
+    coverImageSelected: "{file} selected. Save project to upload it.",
+    invalidCoverImage: "Choose a JPG, PNG, or WebP image no larger than 15 MB.",
+    coverImageUploadFailed: "Could not upload the cover image: {error}",
+    coverImageCleanupFailed: "The project save failed ({error}), and the uploaded cover image could not be removed.",
     optionalMedia: "(optional, HTTPS or site file path)",
     videoUrl: "Video URL",
     videoPosterUrl: "Video poster URL",
@@ -193,6 +205,12 @@ const translations = {
     shortDescription: "وصف مختصر",
     descriptionArabic: "الوصف المختصر بالعربية",
     coverImageUrl: "رابط صورة الغلاف",
+    coverImageUploadPrompt: "اسحب صورة الغلاف إلى هنا أو اضغط لاختيارها",
+    coverImageUploadHint: "JPG أو PNG أو WebP · الحد الأقصى 15 ميغابايت",
+    coverImageSelected: "تم اختيار {file}. احفظ المشروع لرفعها.",
+    invalidCoverImage: "اختر صورة JPG أو PNG أو WebP لا يتجاوز حجمها 15 ميغابايت.",
+    coverImageUploadFailed: "تعذر رفع صورة الغلاف: {error}",
+    coverImageCleanupFailed: "تعذر حفظ المشروع ({error})، وتعذر أيضًا حذف صورة الغلاف التي رُفعت.",
     optionalMedia: "(اختياري، رابط HTTPS أو مسار ملف بالموقع)",
     videoUrl: "رابط الفيديو",
     videoPosterUrl: "رابط صورة غلاف الفيديو",
@@ -315,6 +333,11 @@ let currentMessage = null;
 let projectListState = null;
 let adminProjects = [];
 let siteContentState = null;
+let pendingProjectImageFile = null;
+let projectImagePreviewObjectUrl = null;
+let projectImageUploadMessageKey = "";
+let projectImageUploadMessageParams = {};
+let projectImageUploadMessageIsError = false;
 let pendingBrandImageFile = null;
 let brandImagePreviewObjectUrl = null;
 let brandImageUploadMessageKey = "";
@@ -328,6 +351,7 @@ const brandImageMimeTypes = {
   webp: "image/webp"
 };
 const maxBrandImageSize = 5 * 1024 * 1024;
+const maxProjectImageSize = 15 * 1024 * 1024;
 
 function translate(key, params = {}) {
   let text = translations[currentLanguage][key] || translations.en[key] || key;
@@ -614,12 +638,65 @@ function createUploadSuffix() {
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-function getBrandImageDetails(file) {
+function getImageUploadDetails(file) {
   const extension = file.name.toLowerCase().split(".").pop();
   const expectedMimeType = brandImageMimeTypes[extension];
   const mimeType = file.type === "image/jpg" ? "image/jpeg" : file.type || expectedMimeType;
   if (!expectedMimeType || mimeType !== expectedMimeType) return null;
   return { extension: extension === "jpeg" ? "jpg" : extension, mimeType };
+}
+
+function setProjectImagePreview(source) {
+  if (!source) {
+    projectImagePreview.hidden = true;
+    projectImagePreviewImage.removeAttribute("src");
+    return;
+  }
+  projectImagePreviewImage.src = source;
+  projectImagePreview.hidden = false;
+}
+
+function setProjectImageUploadStatus(key, params = {}, isError = false) {
+  projectImageUploadMessageKey = key;
+  projectImageUploadMessageParams = params;
+  projectImageUploadMessageIsError = isError;
+  projectImageUploadStatus.textContent = key ? translate(key, params) : "";
+  projectImageUploadStatus.classList.toggle("is-error", isError);
+}
+
+function refreshProjectImageUploadStatus() {
+  projectImageUploadStatus.textContent = projectImageUploadMessageKey
+    ? translate(projectImageUploadMessageKey, projectImageUploadMessageParams)
+    : "";
+  projectImageUploadStatus.classList.toggle("is-error", projectImageUploadMessageIsError);
+}
+
+function clearPendingProjectImage() {
+  pendingProjectImageFile = null;
+  projectImageFileInput.value = "";
+  if (projectImagePreviewObjectUrl) {
+    URL.revokeObjectURL(projectImagePreviewObjectUrl);
+    projectImagePreviewObjectUrl = null;
+  }
+  setProjectImagePreview("");
+  setProjectImageUploadStatus("");
+}
+
+function selectProjectImageFile(file) {
+  if (!file) return;
+  const imageDetails = getImageUploadDetails(file);
+  if (!imageDetails || file.size > maxProjectImageSize) {
+    clearPendingProjectImage();
+    setProjectImageUploadStatus("invalidCoverImage", {}, true);
+    return;
+  }
+
+  if (projectImagePreviewObjectUrl) URL.revokeObjectURL(projectImagePreviewObjectUrl);
+  pendingProjectImageFile = file;
+  projectImagePreviewObjectUrl = URL.createObjectURL(file);
+  projectImageUrlInput.value = "";
+  setProjectImagePreview(projectImagePreviewObjectUrl);
+  setProjectImageUploadStatus("coverImageSelected", { file: file.name });
 }
 
 async function convertBrandImageToPng(file) {
@@ -688,7 +765,7 @@ function clearPendingBrandImage() {
 
 function selectBrandImageFile(file) {
   if (!file) return;
-  const imageDetails = getBrandImageDetails(file);
+  const imageDetails = getImageUploadDetails(file);
   if (!imageDetails || file.size > maxBrandImageSize) {
     clearPendingBrandImage();
     setBrandImagePreview(siteContentState?.media.brandImage || "");
@@ -822,7 +899,7 @@ async function saveSiteContent(event) {
     });
 
     if (brandImageFile) {
-      const imageDetails = getBrandImageDetails(brandImageFile);
+      const imageDetails = getImageUploadDetails(brandImageFile);
       if (!imageDetails || brandImageFile.size > maxBrandImageSize) {
         throw new AdminValidationError("invalidBrandImage");
       }
@@ -980,6 +1057,7 @@ function applyAdminLanguage(language) {
   if (currentMessage) renderMessage();
   renderProjectListStatus();
   renderAdminProjects();
+  refreshProjectImageUploadStatus();
   applyDynamicAdminTranslations();
 }
 
@@ -1040,6 +1118,7 @@ function setFormBusy(isBusy) {
 
 function resetProjectForm() {
   projectForm.reset();
+  clearPendingProjectImage();
   document.getElementById("project-order").value = "0";
   editingId = null;
   document.getElementById("project-id").value = "";
@@ -1266,6 +1345,7 @@ async function importLegacyProjects() {
 }
 
 function startEditing(project) {
+  clearPendingProjectImage();
   editingId = project.id;
   document.getElementById("project-id").value = project.id;
   document.getElementById("project-title").value = project.title;
@@ -1385,6 +1465,8 @@ projectForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   setMessage("");
   setFormBusy(true);
+  const projectImageFile = pendingProjectImageFile;
+  let uploadedProjectImagePath = null;
 
   try {
     const formData = new FormData(projectForm);
@@ -1395,7 +1477,7 @@ projectForm.addEventListener("submit", async (event) => {
       category_ar: formData.get("category_ar").trim() || null,
       description: formData.get("description").trim(),
       description_ar: formData.get("description_ar").trim() || null,
-      image_url: safeMediaUrl(formData.get("image_url"), "coverImageUrl", "image"),
+      image_url: projectImageFile ? null : safeMediaUrl(formData.get("image_url"), "coverImageUrl", "image"),
       video_url: safeMediaUrl(formData.get("video_url"), "videoUrl", "video"),
       poster_url: safeMediaUrl(formData.get("poster_url"), "videoPosterUrl", "image"),
       project_url: safeExternalUrl(formData.get("project_url"), "projectUrl"),
@@ -1404,18 +1486,63 @@ projectForm.addEventListener("submit", async (event) => {
       is_published: formData.get("is_published") === "on"
     };
 
+    if (projectImageFile) {
+      const imageDetails = getImageUploadDetails(projectImageFile);
+      if (!imageDetails || projectImageFile.size > maxProjectImageSize) {
+        throw new AdminValidationError("invalidCoverImage");
+      }
+
+      const filePath = `projects/${createUploadSuffix()}.${imageDetails.extension}`;
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from("portfolio-assets")
+        .upload(filePath, projectImageFile, { contentType: imageDetails.mimeType, upsert: false });
+      if (uploadError) {
+        throw new AdminValidationError("coverImageUploadFailed", {
+          error: uploadError.message || translate("unknownError")
+        });
+      }
+      uploadedProjectImagePath = filePath;
+
+      const publicUrl = supabaseClient.storage.from("portfolio-assets").getPublicUrl(filePath).data.publicUrl;
+      if (!publicUrl) {
+        throw new AdminValidationError("coverImageUploadFailed", { error: translate("unknownError") });
+      }
+      project.image_url = safeMediaUrl(publicUrl, "coverImageUrl", "image");
+    }
+
     const result = editingId
       ? await supabaseClient.from("projects").update(project).eq("id", editingId)
       : await supabaseClient.from("projects").insert(project);
 
     if (result.error) throw result.error;
 
+    uploadedProjectImagePath = null;
     resetProjectForm();
     setMessage("projectSaved");
     await loadAdminProjects();
   } catch (error) {
     console.error("Could not save portfolio project:", error);
-    setError(error, "saveProjectFailed");
+    let cleanupFailed = false;
+    if (uploadedProjectImagePath) {
+      try {
+        const { error: cleanupError } = await supabaseClient.storage
+          .from("portfolio-assets")
+          .remove([uploadedProjectImagePath]);
+        if (cleanupError) {
+          console.error("Could not remove the unused uploaded cover image:", cleanupError);
+          cleanupFailed = true;
+        }
+      } catch (cleanupError) {
+        console.error("Could not remove the unused uploaded cover image:", cleanupError);
+        cleanupFailed = true;
+      }
+    }
+    if (cleanupFailed) {
+      setMessage("coverImageCleanupFailed", true, { error: error.message || translate("unknownError") });
+    } else {
+      setError(error, "saveProjectFailed");
+    }
     setFormBusy(false);
   }
 });
@@ -1440,6 +1567,31 @@ document.getElementById("site-copy-search").addEventListener("input", (event) =>
   });
 });
 siteContentForm.addEventListener("submit", saveSiteContent);
+projectImageFileInput.addEventListener("change", () => {
+  selectProjectImageFile(projectImageFileInput.files[0]);
+});
+projectImageUrlInput.addEventListener("input", () => {
+  if (pendingProjectImageFile && projectImageUrlInput.value.trim()) {
+    clearPendingProjectImage();
+  } else if (projectImageUrlInput.value.trim()) {
+    setProjectImagePreview("");
+    setProjectImageUploadStatus("");
+  }
+});
+projectImageDropzone.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  projectImageDropzone.classList.add("is-dragging");
+});
+projectImageDropzone.addEventListener("dragleave", (event) => {
+  if (!projectImageDropzone.contains(event.relatedTarget)) {
+    projectImageDropzone.classList.remove("is-dragging");
+  }
+});
+projectImageDropzone.addEventListener("drop", (event) => {
+  event.preventDefault();
+  projectImageDropzone.classList.remove("is-dragging");
+  selectProjectImageFile(event.dataTransfer?.files[0]);
+});
 brandImageFileInput.addEventListener("change", () => {
   selectBrandImageFile(brandImageFileInput.files[0]);
 });

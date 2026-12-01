@@ -8,13 +8,13 @@
     <title>Site admin — Baraa Abu Taima</title>
     <link rel="icon" href="icons/favicon.png">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/admin.css?v=profile-photo-upload-1">
+    <link rel="stylesheet" href="css/admin.css?v=project-cover-upload-1">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
     <script src="js/site-defaults.js?v=brand-image-1" defer></script>
     <script src="js/featured-projects.js" defer></script>
-    <script src="js/admin.js?v=profile-photo-upload-1" defer></script>
+    <script src="js/admin.js?v=project-cover-upload-1" defer></script>
   </head>
   <body class="admin-page">
     <header class="site-header">
@@ -104,6 +104,15 @@
               <div class="form-field form-field-wide">
                 <label for="project-image"><span data-admin-i18n="coverImageUrl">Cover image URL</span> <span data-admin-i18n="optionalMedia">(optional, HTTPS or site file path)</span></label>
                 <input id="project-image" name="image_url" type="text" inputmode="url" placeholder="imgs/portfolio/project.jpg or https://example.com/project.jpg">
+                <label class="brand-image-dropzone project-image-dropzone" id="project-image-dropzone">
+                  <input id="project-image-file" name="project_image_file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="project-image-upload-hint project-image-upload-status">
+                  <span class="brand-image-dropzone-prompt" data-admin-i18n="coverImageUploadPrompt">Drop a cover image here or click to choose</span>
+                  <span class="brand-image-dropzone-hint" id="project-image-upload-hint" data-admin-i18n="coverImageUploadHint">JPG, PNG, or WebP · Max 15 MB</span>
+                </label>
+                <div class="brand-image-preview project-image-preview" id="project-image-preview" hidden>
+                  <img id="project-image-preview-image" alt="">
+                </div>
+                <p class="brand-image-upload-status" id="project-image-upload-status" role="status" aria-live="polite"></p>
               </div>
               <div class="form-field">
                 <label for="project-video"><span data-admin-i18n="videoUrl">Video URL</span> <span data-admin-i18n="optional">(optional)</span></label>
