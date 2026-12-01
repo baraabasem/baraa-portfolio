@@ -99,7 +99,7 @@ create table if not exists public.portfolio_content (
 );
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('portfolio-assets', 'portfolio-assets', true, 15728640, array['application/pdf'])
+values ('portfolio-assets', 'portfolio-assets', true, 15728640, array['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update
 set public = excluded.public,
     file_size_limit = excluded.file_size_limit,
