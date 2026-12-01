@@ -10,11 +10,11 @@
     <meta property="og:type" content="website">
     <title data-i18n="pageTitle">Baraa Abu Taima — Graphic Designer</title>
     <link rel="icon" href="icons/favicon.png">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=hero-atmosphere-25">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
-    <script src="js/site-defaults.js?v=brand-image-1" defer></script>
+    <script src="js/site-defaults.js?v=brand-image-2" defer></script>
     <script src="js/featured-projects.js" defer></script>
     <script src="js/script.js?v=site-content-2" defer></script>
   </head>
@@ -81,22 +81,55 @@
         </div>
 
         <div class="hero-art" aria-label="Portrait of Baraa Abu Taima" data-i18n-aria="heroArt" role="img">
+          <div class="hero-city-photo" aria-hidden="true"></div>
           <svg class="hero-accent-shape" viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true">
             <path d="M 404 12 C 452 0 519 5 549 39 C 581 76 560 137 544 190 C 525 251 520 317 499 374 C 480 424 450 449 405 449 C 350 450 302 432 248 418 C 203 405 168 378 144 341 C 114 295 90 256 73 224 C 51 178 90 156 128 140 C 171 122 225 112 273 97 C 329 79 357 50 393 23 C 397 19 401 15 404 12 Z"></path>
           </svg>
+          <span class="hero-orbit-secondary" aria-hidden="true"></span>
+          <span class="hero-orbit-dot hero-orbit-dot--upper" aria-hidden="true"></span>
+          <span class="hero-orbit-dot hero-orbit-dot--right" aria-hidden="true"></span>
+          <span class="hero-orbit-dot hero-orbit-dot--lower" aria-hidden="true"></span>
           <img class="hero-portrait" src="imgs/mypic.png" alt="" data-site-image="heroImage">
         </div>
       </section>
 
       <section class="intro-strip" aria-label="Design approach" data-i18n-aria="designApproach">
-        <div class="section-wrap intro-strip-inner">
-          <span data-i18n="visualIdentity">Visual identity</span>
-          <span class="strip-star" aria-hidden="true">✳</span>
-          <span data-i18n="digitalDesign">Digital design</span>
-          <span class="strip-star" aria-hidden="true">✳</span>
-          <span data-i18n="creativeDirection">Creative direction</span>
-          <span class="strip-star" aria-hidden="true">✳</span>
-          <span data-i18n="printEditorial">Print &amp; editorial</span>
+        <div class="intro-strip-inner">
+          <article class="approach-card">
+            <span class="approach-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.1a2 2 0 0 0 1.5-3.3 1.9 1.9 0 0 1 1.4-3.2h1.4A3.6 3.6 0 0 0 21 10.8C21 6.5 17 3 12 3Z"></path><circle cx="7.5" cy="11" r=".8"></circle><circle cx="10" cy="7.2" r=".8"></circle><circle cx="14.3" cy="7.5" r=".8"></circle></svg>
+            </span>
+            <p class="approach-title" data-i18n="graphicDesign">Graphic Design</p>
+            <p class="approach-description" data-i18n="graphicDesignDescription">Creative designs that speak.</p>
+          </article>
+          <article class="approach-card">
+            <span class="approach-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L18.6 12 8 5.2Z"></path></svg>
+            </span>
+            <p class="approach-title" data-i18n="motionGraphics">Motion Graphics</p>
+            <p class="approach-description" data-i18n="motionGraphicsDescription">Bring ideas to life with motion.</p>
+          </article>
+          <article class="approach-card">
+            <span class="approach-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-7-2 6"></path></svg>
+            </span>
+            <p class="approach-title" data-i18n="webDevelopment">Web Development</p>
+            <p class="approach-description" data-i18n="webDevelopmentDescription">Build modern and responsive websites.</p>
+          </article>
+          <article class="approach-card">
+            <span class="approach-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l1-5 15 3-1 5M8 5l-2 4m7-3-2 4m7-3-2 4"></path></svg>
+            </span>
+            <p class="approach-title" data-i18n="videoEditing">Video Editing</p>
+            <p class="approach-description" data-i18n="videoEditingDescription">Turn moments into powerful stories.</p>
+          </article>
+          <article class="approach-card">
+            <span class="approach-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 10v4h3l8 5V5l-8 5H4Z"></path><path d="m7 14 1.5 5h3l-2-5m6-5a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"></path></svg>
+            </span>
+            <p class="approach-title" data-i18n="socialMediaDesign">Social Media Design</p>
+            <p class="approach-description" data-i18n="socialMediaDesignDescription">Stand out on every platform.</p>
+          </article>
         </div>
       </section>
 

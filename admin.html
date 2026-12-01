@@ -8,13 +8,13 @@
     <title>Site admin — Baraa Abu Taima</title>
     <link rel="icon" href="icons/favicon.png">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/admin.css?v=admin-projects-3">
+    <link rel="stylesheet" href="css/admin.css?v=profile-photo-upload-1">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
     <script src="js/site-defaults.js?v=brand-image-1" defer></script>
     <script src="js/featured-projects.js" defer></script>
-    <script src="js/admin.js?v=admin-content-4" defer></script>
+    <script src="js/admin.js?v=profile-photo-upload-1" defer></script>
   </head>
   <body class="admin-page">
     <header class="site-header">
@@ -157,6 +157,18 @@
                   <div class="form-field">
                     <label for="site-brand-image" data-admin-i18n="brandImageUrl">Profile photo URL or site path</label>
                     <input id="site-brand-image" name="brandImage" type="text" inputmode="url">
+                  </div>
+                  <div class="form-field form-field-wide">
+                    <label class="brand-image-dropzone" id="brand-image-dropzone">
+                      <input id="site-brand-image-file" name="brandImageFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="brand-image-upload-hint brand-image-upload-status">
+                      <span class="brand-image-dropzone-prompt" data-admin-i18n="brandImageUploadPrompt">Drop an image here or click to choose</span>
+                      <span class="brand-image-dropzone-hint" id="brand-image-upload-hint" data-admin-i18n="brandImageUploadHint">JPG, PNG, or WebP · Max 5 MB</span>
+                    </label>
+                    <div class="brand-image-preview" id="brand-image-preview" hidden>
+                      <img id="brand-image-preview-image" alt="">
+                      <button class="button button-outline" id="clear-brand-image" type="button" data-admin-i18n="clearBrandImage">Remove profile photo</button>
+                    </div>
+                    <p class="brand-image-upload-status" id="brand-image-upload-status" role="status" aria-live="polite"></p>
                   </div>
                   <div class="form-field">
                     <label for="site-hero-image" data-admin-i18n="heroImageUrl">Hero image URL</label>
