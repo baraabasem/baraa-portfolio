@@ -13,6 +13,13 @@ const siteContentSaveButton = document.getElementById("save-site-content");
 const siteCopyGroups = document.getElementById("site-copy-groups");
 const siteSkillsEditor = document.getElementById("site-skills-editor");
 const siteLinksFields = document.getElementById("site-links-fields");
+const brandImageUrlInput = document.getElementById("site-brand-image");
+const brandImageFileInput = document.getElementById("site-brand-image-file");
+const brandImageDropzone = document.getElementById("brand-image-dropzone");
+const brandImagePreview = document.getElementById("brand-image-preview");
+const brandImagePreviewImage = document.getElementById("brand-image-preview-image");
+const clearBrandImageButton = document.getElementById("clear-brand-image");
+const brandImageUploadStatus = document.getElementById("brand-image-upload-status");
 const clientState = window.portfolioSupabase;
 const languageButtons = document.querySelectorAll("[data-admin-language]");
 const themeToggle = document.getElementById("admin-theme-toggle");
@@ -68,7 +75,16 @@ const translations = {
     siteContentTitle: "Website content and settings",
     siteContentDescription: "Edit the website text in both languages, media, links, skills, and CV.",
     siteMediaTitle: "Images and CV",
-    brandImageUrl: "Profile photo URL or site path",
+    brandImageUrl: "Profile photo URL or site path (optional)",
+    brandImageUploadPrompt: "Drop an image here or click to choose",
+    brandImageUploadHint: "JPG, PNG, or WebP · Max 5 MB",
+    brandImageSelected: "{file} selected. Save website changes to upload it.",
+    brandImageCurrent: "Current profile photo",
+    brandImageRemoved: "Profile photo will be removed when you save.",
+    clearBrandImage: "Remove profile photo",
+    invalidBrandImage: "Choose a JPG, PNG, or WebP image no larger than 5 MB.",
+    brandImageUploadFailed: "Could not upload the profile photo: {error}",
+    brandImageCleanupFailed: "Changes were saved, but the previous profile photo could not be removed.",
     heroImageUrl: "Hero image URL",
     aboutImageUrl: "About image URL",
     cvUrl: "Current CV URL or site path",
@@ -201,6 +217,15 @@ const translations = {
     siteContentDescription: "عدّل نصوص الموقع باللغتين والصور والروابط والمهارات والسيرة الذاتية.",
     siteMediaTitle: "الصور والسيرة الذاتية",
     brandImageUrl: "رابط الصورة الشخصية أو مسارها داخل الموقع",
+    brandImageUploadPrompt: "اسحب الصورة إلى هنا أو اضغط لاختيارها من الجهاز",
+    brandImageUploadHint: "JPG أو PNG أو WebP · الحد الأقصى 5 ميغابايت",
+    brandImageSelected: "تم اختيار {file}. احفظ تعديلات الموقع لرفعها.",
+    brandImageCurrent: "الصورة الشخصية الحالية",
+    brandImageRemoved: "ستُحذف الصورة الشخصية عند حفظ التغييرات.",
+    clearBrandImage: "إزالة الصورة الشخصية",
+    invalidBrandImage: "اختر صورة JPG أو PNG أو WebP لا يتجاوز حجمها 5 ميغابايت.",
+    brandImageUploadFailed: "تعذر رفع الصورة الشخصية: {error}",
+    brandImageCleanupFailed: "حُفظت التغييرات، لكن تعذر حذف الصورة الشخصية السابقة.",
     heroImageUrl: "رابط صورة الواجهة",
     aboutImageUrl: "رابط صورة نبذة عني",
     cvUrl: "رابط أو مسار السيرة الذاتية الحالية",
@@ -290,6 +315,19 @@ let currentMessage = null;
 let projectListState = null;
 let adminProjects = [];
 let siteContentState = null;
+let pendingBrandImageFile = null;
+let brandImagePreviewObjectUrl = null;
+let brandImageUploadMessageKey = "";
+let brandImageUploadMessageParams = {};
+let brandImageUploadMessageIsError = false;
+
+const brandImageMimeTypes = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp"
+};
+const maxBrandImageSize = 5 * 1024 * 1024;
 
 function translate(key, params = {}) {
   let text = translations[currentLanguage][key] || translations.en[key] || key;
@@ -386,7 +424,7 @@ function mergeAdminSiteContent(savedContent) {
 
 function getCopyGroup(key) {
   if (/^(pageTitle|metaDescription|skipLink|mainNavigation|brandHome|openMenu|closeMenu|language|switchTo)/.test(key) || ["home", "work", "about", "skills", "journey", "getInTouch"].includes(key)) return "contentNavigation";
-  if (/^(hero|creativeNote|exploreWork|designApproach|visualIdentity|digitalDesign|creativeDirection|printEditorial)/.test(key)) return "contentHome";
+  if (/^(hero|creativeNote|exploreWork|designApproach|visualIdentity|digitalDesign|creativeDirection|printEditorial|graphicDesign|motionGraphics|webDevelopment|videoEditing|socialMediaDesign)/.test(key)) return "contentHome";
   if (/^(selectedProjects|workTitle|projectsDescription|projectLoading|projectNotConfigured|noProjects|projectLoadError|projectPreview|viewProject|source)/.test(key)) return "contentWork";
   if (/^(about|curiosity|meetsCraft|projectMind)/.test(key)) return "contentAbout";
   if (/^(services|brandArt|brandService|digitalService|ideas$|inPrint|printService)/.test(key)) return "contentServices";
@@ -472,8 +510,10 @@ function renderSiteContentEditor() {
   siteContentForm.hidden = false;
   document.getElementById("site-brand-first").value = siteContentState.brand.first || "";
   document.getElementById("site-brand-last").value = siteContentState.brand.last || "";
+  brandImageUrlInput.value = siteContentState.media.brandImage || "";
+  setBrandImagePreview(siteContentState.media.brandImage || "");
+  setBrandImageUploadStatus(siteContentState.media.brandImage ? "brandImageCurrent" : "");
   const mediaFields = {
-    "site-brand-image": siteContentState.media.brandImage,
     "site-hero-image": siteContentState.media.heroImage,
     "site-about-image": siteContentState.media.aboutImage,
     "site-cv-url": siteContentState.media.cvUrl
@@ -568,6 +608,115 @@ function safeSiteAsset(value, fieldKey, mediaType) {
   return trimmed;
 }
 
+function createUploadSuffix() {
+  return window.crypto && typeof window.crypto.randomUUID === "function"
+    ? window.crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function getBrandImageDetails(file) {
+  const extension = file.name.toLowerCase().split(".").pop();
+  const expectedMimeType = brandImageMimeTypes[extension];
+  const mimeType = file.type === "image/jpg" ? "image/jpeg" : file.type || expectedMimeType;
+  if (!expectedMimeType || mimeType !== expectedMimeType) return null;
+  return { extension: extension === "jpeg" ? "jpg" : extension, mimeType };
+}
+
+async function convertBrandImageToPng(file) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error("Could not decode the selected image."));
+      element.src = objectUrl;
+    });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not prepare the image.");
+    context.drawImage(image, 0, 0);
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((result) => {
+        if (result) resolve(result);
+        else reject(new Error("Could not convert the selected image."));
+      }, "image/png");
+    });
+    return new File([blob], "profile-photo.png", { type: "image/png" });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function setBrandImagePreview(source) {
+  if (!source) {
+    brandImagePreview.hidden = true;
+    brandImagePreviewImage.removeAttribute("src");
+    return;
+  }
+  brandImagePreviewImage.src = source;
+  brandImagePreview.hidden = false;
+}
+
+function setBrandImageUploadStatus(key, params = {}, isError = false) {
+  brandImageUploadMessageKey = key;
+  brandImageUploadMessageParams = params;
+  brandImageUploadMessageIsError = isError;
+  brandImageUploadStatus.textContent = key ? translate(key, params) : "";
+  brandImageUploadStatus.classList.toggle("is-error", isError);
+}
+
+function refreshBrandImageUploadStatus() {
+  brandImageUploadStatus.textContent = brandImageUploadMessageKey
+    ? translate(brandImageUploadMessageKey, brandImageUploadMessageParams)
+    : "";
+  brandImageUploadStatus.classList.toggle("is-error", brandImageUploadMessageIsError);
+}
+
+function clearPendingBrandImage() {
+  pendingBrandImageFile = null;
+  brandImageFileInput.value = "";
+  if (brandImagePreviewObjectUrl) {
+    URL.revokeObjectURL(brandImagePreviewObjectUrl);
+    brandImagePreviewObjectUrl = null;
+  }
+  setBrandImageUploadStatus("");
+}
+
+function selectBrandImageFile(file) {
+  if (!file) return;
+  const imageDetails = getBrandImageDetails(file);
+  if (!imageDetails || file.size > maxBrandImageSize) {
+    clearPendingBrandImage();
+    setBrandImagePreview(siteContentState?.media.brandImage || "");
+    setBrandImageUploadStatus("invalidBrandImage", {}, true);
+    return;
+  }
+
+  if (brandImagePreviewObjectUrl) URL.revokeObjectURL(brandImagePreviewObjectUrl);
+  pendingBrandImageFile = file;
+  brandImagePreviewObjectUrl = URL.createObjectURL(file);
+  setBrandImagePreview(brandImagePreviewObjectUrl);
+  setBrandImageUploadStatus("brandImageSelected", { file: file.name });
+}
+
+function getStoredBrandImagePath(value) {
+  if (!value || !window.PORTFOLIO_SUPABASE?.url) return null;
+  try {
+    const url = new URL(value);
+    const projectUrl = new URL(window.PORTFOLIO_SUPABASE.url);
+    const bucketPrefix = "/storage/v1/object/public/portfolio-assets/";
+    if (url.origin !== projectUrl.origin || !url.pathname.startsWith(bucketPrefix)) return null;
+    const path = url.pathname.slice(bucketPrefix.length);
+    return path.startsWith("brand/") ? path : null;
+  } catch {
+    return null;
+  }
+}
+
 function safeSiteLink(value, fieldKey) {
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -618,6 +767,7 @@ function applyDynamicAdminTranslations() {
     const language = label.dataset.copyLanguage === "en" ? "englishText" : "arabicText";
     label.textContent = `${translate(language)} · ${label.dataset.copyLabel}`;
   });
+  refreshBrandImageUploadStatus();
 }
 
 async function saveSiteContent(event) {
@@ -628,7 +778,10 @@ async function saveSiteContent(event) {
   setMessage("");
   siteContentStatus.textContent = "";
   siteContentStatus.classList.remove("is-error");
+  let uploadedBrandImagePath = null;
   let uploadedCvPath = null;
+  const brandImageFile = pendingBrandImageFile;
+  const previousBrandImageUrl = siteContentState.media.brandImage;
 
   try {
     const nextContent = {
@@ -638,7 +791,9 @@ async function saveSiteContent(event) {
         last: document.getElementById("site-brand-last").value.trim()
       },
       media: {
-        brandImage: safeSiteAsset(document.getElementById("site-brand-image").value, "brandImageUrl", "image"),
+        brandImage: brandImageFile
+          ? null
+          : safeSiteAsset(brandImageUrlInput.value, "brandImageUrl", "image"),
         heroImage: safeSiteAsset(document.getElementById("site-hero-image").value, "heroImageUrl", "image"),
         aboutImage: safeSiteAsset(document.getElementById("site-about-image").value, "aboutImageUrl", "image"),
         cvUrl: safeSiteAsset(document.getElementById("site-cv-url").value, "cvUrl", "pdf")
@@ -666,6 +821,42 @@ async function saveSiteContent(event) {
       nextContent.skills.push(skill);
     });
 
+    if (brandImageFile) {
+      const imageDetails = getBrandImageDetails(brandImageFile);
+      if (!imageDetails || brandImageFile.size > maxBrandImageSize) {
+        throw new AdminValidationError("invalidBrandImage");
+      }
+
+      let uploadFile = brandImageFile;
+      let uploadDetails = imageDetails;
+      let filePath = `brand/${createUploadSuffix()}.${uploadDetails.extension}`;
+      let { error: uploadError } = await supabaseClient
+        .storage
+        .from("portfolio-assets")
+        .upload(filePath, uploadFile, { contentType: uploadDetails.mimeType, upsert: false });
+
+      if (uploadError && /mime type .* is not supported/i.test(uploadError.message || "")) {
+        uploadFile = await convertBrandImageToPng(brandImageFile);
+        uploadDetails = { extension: "png", mimeType: "image/png" };
+        filePath = `brand/${createUploadSuffix()}.${uploadDetails.extension}`;
+        ({ error: uploadError } = await supabaseClient
+          .storage
+          .from("portfolio-assets")
+          .upload(filePath, uploadFile, { contentType: uploadDetails.mimeType, upsert: false }));
+      }
+
+      if (uploadError) {
+        throw new AdminValidationError("brandImageUploadFailed", {
+          error: uploadError.message || translate("unknownError")
+        });
+      }
+      uploadedBrandImagePath = filePath;
+
+      const publicUrl = supabaseClient.storage.from("portfolio-assets").getPublicUrl(filePath).data.publicUrl;
+      if (!publicUrl) throw new AdminValidationError("brandImageUploadFailed", { error: translate("unknownError") });
+      nextContent.media.brandImage = safeSiteAsset(publicUrl, "brandImageUrl", "image");
+    }
+
     const cvFile = document.getElementById("site-cv-file").files[0];
     if (cvFile) {
       if (
@@ -676,10 +867,7 @@ async function saveSiteContent(event) {
         throw new AdminValidationError("invalidCV");
       }
 
-      const suffix = window.crypto && typeof window.crypto.randomUUID === "function"
-        ? window.crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      const filePath = `cv/${suffix}.pdf`;
+      const filePath = `cv/${createUploadSuffix()}.pdf`;
       const { error: uploadError } = await supabaseClient
         .storage
         .from("portfolio-assets")
@@ -699,14 +887,50 @@ async function saveSiteContent(event) {
       .upsert({ key: "main", value: nextContent }, { onConflict: "key" });
     if (error) throw error;
 
+    const newBrandImagePath = uploadedBrandImagePath;
+    const previousBrandImagePath = getStoredBrandImagePath(previousBrandImageUrl);
+    uploadedBrandImagePath = null;
     uploadedCvPath = null;
     siteContentState = nextContent;
     document.getElementById("site-cv-url").value = nextContent.media.cvUrl || "";
     document.getElementById("site-cv-file").value = "";
+    clearPendingBrandImage();
     renderSiteContentEditor();
-    siteContentStatus.textContent = translate("siteContentSaved");
+    let brandImageCleanupFailed = false;
+    if (
+      previousBrandImagePath &&
+      previousBrandImagePath !== newBrandImagePath &&
+      nextContent.media.brandImage !== previousBrandImageUrl
+    ) {
+      try {
+        const { error: cleanupError } = await supabaseClient.storage
+          .from("portfolio-assets")
+          .remove([previousBrandImagePath]);
+        if (cleanupError) {
+          console.error("Could not remove the previous profile photo:", cleanupError);
+          brandImageCleanupFailed = true;
+        }
+      } catch (cleanupError) {
+        console.error("Could not remove the previous profile photo:", cleanupError);
+        brandImageCleanupFailed = true;
+      }
+    }
+    siteContentStatus.textContent = brandImageCleanupFailed
+      ? translate("brandImageCleanupFailed")
+      : translate("siteContentSaved");
+    siteContentStatus.classList.toggle("is-error", brandImageCleanupFailed);
   } catch (error) {
     console.error("Could not save website content:", error);
+    if (uploadedBrandImagePath) {
+      try {
+        const { error: cleanupError } = await supabaseClient.storage
+          .from("portfolio-assets")
+          .remove([uploadedBrandImagePath]);
+        if (cleanupError) console.error("Could not remove the unused uploaded profile photo:", cleanupError);
+      } catch (cleanupError) {
+        console.error("Could not remove the unused uploaded profile photo:", cleanupError);
+      }
+    }
     if (uploadedCvPath) {
       try {
         const { error: cleanupError } = await supabaseClient.storage
@@ -1216,6 +1440,38 @@ document.getElementById("site-copy-search").addEventListener("input", (event) =>
   });
 });
 siteContentForm.addEventListener("submit", saveSiteContent);
+brandImageFileInput.addEventListener("change", () => {
+  selectBrandImageFile(brandImageFileInput.files[0]);
+});
+brandImageUrlInput.addEventListener("input", () => {
+  if (pendingBrandImageFile && brandImageUrlInput.value.trim()) {
+    clearPendingBrandImage();
+  }
+  if (brandImageUrlInput.value.trim() !== (siteContentState?.media.brandImage || "")) {
+    setBrandImagePreview("");
+    setBrandImageUploadStatus("");
+  }
+});
+clearBrandImageButton.addEventListener("click", () => {
+  brandImageUrlInput.value = "";
+  clearPendingBrandImage();
+  setBrandImagePreview("");
+  setBrandImageUploadStatus("brandImageRemoved");
+});
+brandImageDropzone.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  brandImageDropzone.classList.add("is-dragging");
+});
+brandImageDropzone.addEventListener("dragleave", (event) => {
+  if (!brandImageDropzone.contains(event.relatedTarget)) {
+    brandImageDropzone.classList.remove("is-dragging");
+  }
+});
+brandImageDropzone.addEventListener("drop", (event) => {
+  event.preventDefault();
+  brandImageDropzone.classList.remove("is-dragging");
+  selectBrandImageFile(event.dataTransfer?.files[0]);
+});
 
 document.getElementById("sign-out").addEventListener("click", async () => {
   try {
