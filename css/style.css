@@ -552,8 +552,8 @@ h3 {
   background: url("../imgs/hero-cityscape.jpg") center 58% / cover no-repeat;
   filter: var(--hero-city-photo-filter);
   opacity: var(--hero-city-photo-opacity);
-  -webkit-mask-image: radial-gradient(ellipse 46% 70% at 54% 68%, #000 0%, #000 28%, transparent 100%);
-  mask-image: radial-gradient(ellipse 46% 70% at 54% 68%, #000 0%, #000 28%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 46% 55% at 54% 45%, #000 0%, #000 28%, transparent 100%);
+  mask-image: radial-gradient(ellipse 46% 55% at 54% 45%, #000 0%, #000 28%, transparent 100%);
   pointer-events: none;
 }
 
